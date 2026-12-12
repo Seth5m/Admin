@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midterm Summit</title>
+<meta name="claude:search" content="A pre-algebra midterm practice game where you climb a mountain one problem at a time. Quick problems ask only for the answer and then show the steps; harder ones walk through each step. Covers absolute value, integers, fractions and decimals, order of operations, simplifying and factoring, equations, inequalities with number-line graphs, and word problems. A math quiz, study game and review drill.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7ee,#0b1d22);--ink:light-dark(#1d2b30,#eef4f3);--mute:light-dark(#5b6b70,#a9c0c2);
+--card:light-dark(#ffffff,#12303a);--line:light-dark(#ecdcca,#24505a);--soft:light-dark(#fdf0e3,#173d47);
+--teal:light-dark(#0f5560,#7fd0cf);--acc:light-dark(#e85d2a,#ff8a57);--acc2:light-dark(#fff,#1a0d06);
+--ok:light-dark(#17805f,#55d1a6);--bad:light-dark(#c93434,#ff7676);
+--s1:light-dark(#ff9b6a,#0b1f2c);--s2:light-dark(#ffe1b3,#24475a);--sun:light-dark(#fff3cf,#e9eef0);
+--m1:light-dark(#0f5560,#0f3d45);--m1d:light-dark(#0a4048,#0a2a31);--m2:light-dark(#3d8a8a,#1b545b);--m3:light-dark(#f2b48c,#2d5263);
+--pine:light-dark(#0b3a33,#08252a);--hud:light-dark(#3b1a08,#f3f7f7);--star:light-dark(0,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.prompt,.big{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.scene{position:relative;height:clamp(240px,38vh,360px);overflow:hidden;background:var(--s1)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;padding:16px max(16px,4vw);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;color:var(--hud);pointer-events:none}
+.hud h1{font-size:clamp(30px,5vw,48px);font-weight:700}
+.hud p{margin:6px 0 0;font-weight:700;font-size:15px;opacity:.85}
+.stats{display:flex;gap:8px;align-self:flex-end}
+.stats div{background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--ink);border-radius:14px;padding:6px 12px;text-align:center;min-width:72px}
+.stats b{display:block;font:600 24px/1.1 Fredoka,sans-serif}
+.stats span{font-size:13px;color:var(--mute);font-weight:700}
+
+main{max-width:880px;margin:0 auto;padding:0 16px 40px}
+.topics{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 14px;scrollbar-width:thin}
+.topics button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.topics button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 0 -4px var(--line)}
+.tag{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:800;font-size:14px;color:var(--teal);margin-bottom:12px}
+.tag i{font-style:normal;background:var(--soft);border-radius:999px;padding:3px 10px}
+.prompt{font-size:clamp(23px,4.2vw,32px);font-weight:600;margin-bottom:18px}
+.ask{font-weight:700;font-size:18px;margin:4px 0 12px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.78em;line-height:1.1;margin:0 .12em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+sup{font-size:.6em}
+
+form.in{display:flex;gap:10px;flex-wrap:wrap}
+form.in input{flex:1 1 220px;font:600 20px Nunito,sans-serif;padding:10px 14px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{min-height:52px;padding:10px 22px;border-radius:14px;border:0;background:var(--acc);color:var(--acc2);font-weight:800;font-size:17px}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.keys button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--soft);font:600 18px Fredoka,sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.opt{text-align:left;min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:17px}
+.opt:hover{border-color:var(--acc)}
+.nl{width:100%;max-width:340px;display:block}
+.nl line{stroke:currentColor;stroke-width:2}
+.nl text{fill:currentColor;font:600 13px Nunito,sans-serif;text-anchor:middle}
+.nl .ray{stroke:var(--acc);stroke-width:6;stroke-linecap:round}
+.nl .tip{fill:var(--acc)}
+.nl .dot{fill:var(--card);stroke:var(--acc);stroke-width:3}
+.nl .dot.f{fill:var(--acc)}
+
+.fb{margin-top:14px;font-weight:800;min-height:1.5em}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.how{margin-top:16px;background:var(--soft);border-radius:16px;padding:14px 18px}
+.how h3{font-size:19px;margin-bottom:6px}
+.how ol{margin:0;padding-left:1.3em}
+.how li{margin:6px 0}
+.done{list-style:none;padding:0;margin:0 0 14px}
+.done li{border-left:4px solid var(--ok);padding:6px 12px;margin:8px 0;background:var(--soft);border-radius:0 12px 12px 0}
+.done li.no{border-color:var(--bad)}
+.done small{display:block;color:var(--mute);font-weight:700;font-size:14px}
+.prog{display:flex;gap:6px;margin-bottom:12px}
+.prog span{flex:1;height:8px;border-radius:9px;background:var(--line)}
+.prog span.on{background:var(--acc)}
+
+.big{font-size:clamp(34px,6vw,52px);font-weight:700}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:18px 0}
+.sum div{background:var(--soft);border-radius:16px;padding:12px 16px}
+.sum b{display:block;font:600 34px/1.1 Fredoka,sans-serif;color:var(--acc)}
+.bars{display:grid;gap:8px;margin:8px 0 18px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:700;font-size:15px}
+.bar .tr{height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+details{background:var(--soft);border-radius:14px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:800}
+.note{color:var(--mute);font-size:14px;text-align:center;margin-top:18px}
+@media(max-width:600px){.hud{justify-content:flex-start;gap:10px}.stats{align-self:flex-start}.stats div{min-width:60px;padding:4px 8px}.stats b{font-size:20px}.hud p{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="scene">
+<svg id="sv" viewBox="20 0 690 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-150" x2="0" y2="300"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs>
+<rect x="-800" y="-3000" width="2600" height="3300" fill="url(#sky)"/>
+<g style="opacity:var(--star)" fill="#fff"><circle cx="90" cy="40" r="1.6"/><circle cx="210" cy="90" r="1.2"/><circle cx="330" cy="30" r="1.8"/><circle cx="470" cy="70" r="1.2"/><circle cx="560" cy="22" r="1.5"/><circle cx="900" cy="40" r="1.6"/><circle cx="960" cy="100" r="1.2"/><circle cx="700" cy="60" r="1.3"/></g>
+<circle cx="820" cy="95" r="44" style="fill:var(--sun)"/>
+<path d="M-800 300V190L0 170l110-55 95 45 120-80 115 70 105-50 110 45 140-70 130 60 75-25L1800 170V300z" style="fill:var(--m3)"/>
+<path d="M-800 300V230L0 215l150-55 140 50 160-65 110 45 130-60 150 70 160-35L1800 190V300z" style="fill:var(--m2)"/>
+<path d="M-800 300V265L0 250q120-35 250-45l150-65q70-30 120-40l120-62 120 82q100 40 240 55L1800 190V300z" style="fill:var(--m1)"/>
+<path d="M640 38l120 82q100 40 240 55L1800 190V300H700z" style="fill:var(--m1d)"/>
+<path d="M640 38l-38 24 18 4 20-11 22 12 14-8z" fill="#fff"/>
+<path id="trail" d="M60 292C190 282 250 252 300 232S420 200 440 172 520 140 545 118 610 76 640 42" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+<g style="fill:var(--pine)"><path d="M40 300l18-46 18 46z"/><path d="M70 300l14-34 14 34z"/><path d="M900 300l20-50 20 50z"/><path d="M935 300l15-36 15 36z"/><path d="M180 300l13-30 13 30z"/></g>
+<line x1="640" y1="42" x2="640" y2="6" stroke="#fff" stroke-width="3"/>
+<path d="M641 7l30 9-30 9z" style="fill:var(--acc)"/>
+<g id="cps"></g>
+<g id="cl"><ellipse cx="0" cy="1" rx="9" ry="2.5" fill="#000" opacity=".25"/><rect x="-5" y="-20" width="10" height="14" rx="4" fill="#ffd166"/><rect x="-10" y="-19" width="7" height="11" rx="3" style="fill:var(--acc)"/><rect x="-4" y="-7" width="3" height="8" fill="#22313a"/><rect x="1" y="-7" width="3" height="8" fill="#22313a"/><circle cx="0" cy="-25" r="5.5" fill="#f1c7a3"/><path d="M-6-27a6 6 0 0 1 12 0z" fill="#e63946"/><line x1="6" y1="-16" x2="11" y2="1" stroke="#fff" stroke-width="2"/></g>
+</svg>
+<div class="hud">
+<div><h1>Midterm Summit</h1><p>Pre-algebra review · 10 problems to the top</p></div>
+<div class="stats"><div><b id="hs">0</b><span>points</span></div><div><b id="hk">0</b><span>streak</span></div><div><b id="hq">1/10</b><span>problem</span></div></div>
+</div>
+</header>
+<main>
+<nav class="topics" id="topics" aria-label="Choose a topic"></nav>
+<section class="card" id="card" aria-live="polite"></section>
+<p class="note">Every round makes new problems, modeled on the midterm study guide.</p>
+</main>
+<script>
+{
+const M='−',S={'<':'&lt;','>':'&gt;','<=':'≤','>=':'≥'},FL={'<':'>','>':'<','<=':'>=','>=':'<='};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let v;do v=R(a,b);while(!v);return v};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+const fm=n=>{n=Math.round(n*1e4)/1e4;return (n<0?M:'')+String(Math.abs(n))};
+const pn=n=>n<0?`(${fm(n)})`:fm(n);
+const fr0=(n,d)=>{const neg=typeof n==='number'&&n<0;return `${neg?M:''}<span class="fr"><span>${neg?-n:n}</span><span>${d}</span></span>`};
+const fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;return d===1?fm(n):fr0(n,d)};
+const ex=(a,b,x)=>{let s='';if(a)s=a===1?x:a===-1?M+x:fm(a)+x;if(b)s+=s?(b<0?` ${M} ${fm(-b)}`:` + ${fm(b)}`):fm(b);return s||'0'};
+const iq=(x,op,v)=>`${x} ${S[op]} ${fm(v)}`;
+const money=v=>'$'+(Number.isInteger(v)?v:v.toFixed(2));
+const num=(v,show)=>({k:'num',v,show:show??fm(v)});
+const lin=(a,b,x)=>({k:'expr',a,b,x,show:ex(a,b,x)});
+const ineq=(x,op,v)=>({k:'ineq',x,op,v,show:iq(x,op,v)});
+const mc=(opts,c)=>{const o=shuffle(opts.map((h,i)=>({h,i})));return {k:'mc',opts:o.map(z=>z.h),c:o.findIndex(z=>z.i===c)}};
+const E=(t,p,a,steps,h,v)=>({t,ty:'easy',p,a,steps,h,v});
+const C=(t,p,opts,c,steps,h)=>({t,ty:'mc',p,a:mc(opts,c),steps,h});
+const MU=(t,p,s,h,v)=>({t,ty:'multi',p,s,h,v});
+const nl=(v,op)=>{let t='';for(let i=-4;i<=4;i++){const x=170+i*36;t+=`<line x1="${x}" y1="22" x2="${x}" y2="36"/><text x="${x}" y="56">${fm(v+i)}</text>`}
+ const L=op[0]==='<',e=L?14:326;return `<svg class="nl" viewBox="0 0 340 64" role="img" aria-label="x ${op} ${fm(v)}"><line x1="4" y1="29" x2="336" y2="29"/>${t}<line class="ray" x1="170" y1="29" x2="${e}" y2="29"/><path class="tip" d="${L?'M4 29l14-9v18z':'M336 29l-14-9v18z'}"/><circle class="dot${op.length>1?' f':''}" cx="170" cy="29" r="8"/></svg>`};
+const graphOpts=v=>['<','<=','>','>='].map(o=>nl(v,o));
+const graphWhy=(v,op)=>`${op.length>1?`${S[op]} includes ${fm(v)}, so use a closed (filled) dot`:`${S[op]} does not include ${fm(v)}, so use an open dot`}, then shade to the ${op[0]==='<'?'left (smaller numbers)':'right (bigger numbers)'}.`;
+
+const T={abs:'Absolute value',int:'Integers',rat:'Fractions & decimals',ord:'Order of operations',exp:'Simplify & factor',eq:'Equations',ineq:'Inequalities',word:'Word problems'};
+const G={
+abs:[
+()=>{const a=R(8,30),b=R(2,a-1),v=a-b;return E('abs',`What is the value of |${M}${a}| ${M} |${b}|?`,num(v),[`Absolute value is a number's distance from 0, so it is never negative: |${M}${a}| = ${a}.`,`|${b}| = ${b}.`,`Subtract: ${a} ${M} ${b} = <b>${fm(v)}</b>.`],'Replace each absolute value with how far that number is from 0.')},
+()=>{const a=R(3,15),b=R(a+2,30),v=a-b;return E('abs',`What is the value of |${a}| ${M} |${M}${b}|?`,num(v),[`|${a}| = ${a} and |${M}${b}| = ${b}, because absolute value is distance from 0.`,`Now subtract ${a} ${M} ${b}. The number being taken away is bigger, so the answer is negative.`,`${a} ${M} ${b} = <b>${fm(v)}</b>.`],'Find each absolute value first, then subtract.')},
+()=>{const a=R(4,20),b=R(2,25),v=b-a;return E('abs',`Evaluate: ${M}|${M}${a}| + |${b}|`,num(v),[`Work inside the bars first: |${M}${a}| = ${a}.`,`The negative sign outside the bars still applies: ${M}|${M}${a}| = ${M}${a}.`,`|${b}| = ${b}, so ${M}${a} + ${b} = <b>${fm(v)}</b>.`],'The minus sign outside the bars is applied after you take the absolute value.')}
+],
+int:[
+()=>{const a=R(12,40),b=R(8,30),v=-(a+b);return E('int',`Evaluate: ${M}${a} + (${M}${b})`,num(v),[`Both numbers are negative, so they have the same sign.`,`Same signs: add the absolute values: ${a} + ${b} = ${a+b}.`,`Keep the common sign (negative): <b>${fm(v)}</b>.`],'Same signs? Add the absolute values and keep the sign.')},
+()=>{const a=R(10,40);let b;do b=R(5,45);while(b===a);const v=b-a;return E('int',`Evaluate: ${M}${a} ${M} (${M}${b})`,num(v),[`Subtracting a negative is the same as adding its opposite: ${M}${a} ${M} (${M}${b}) = ${M}${a} + ${b}.`,`Different signs: subtract the absolute values: ${Math.max(a,b)} ${M} ${Math.min(a,b)} = ${Math.abs(v)}.`,`Use the sign of the number with the larger absolute value (${b>a?b+', positive':M+a+', negative'}): <b>${fm(v)}</b>.`],'Keep, change, change: "minus a negative" becomes "plus a positive."')},
+()=>{const a=R(5,25),b=R(a+1,50),v=a-b;return E('int',`Evaluate: ${a} + (${M}${b})`,num(v),[`The signs are different (one positive, one negative).`,`Subtract the absolute values: ${b} ${M} ${a} = ${b-a}.`,`${M}${b} has the larger absolute value, so the answer is negative: <b>${fm(v)}</b>.`],'Different signs? Subtract the absolute values and keep the sign of the "bigger" number.')},
+()=>{const k=R(3,9),m=R(3,12);if(Math.random()<.5){return E('int',`Evaluate: ${M}${k*m} ÷ (${M}${m})`,num(k),[`Divide the absolute values: ${k*m} ÷ ${m} = ${k}.`,`Negative ÷ negative = positive (same signs give a positive).`,`Answer: <b>${k}</b>.`],'Same signs give a positive answer when you multiply or divide.')}
+ return E('int',`Evaluate: ${M}${k} · ${m}`,num(-k*m),[`Multiply the absolute values: ${k} · ${m} = ${k*m}.`,`Negative × positive = negative (different signs give a negative).`,`Answer: <b>${fm(-k*m)}</b>.`],'Different signs give a negative answer when you multiply or divide.')}
+],
+rat:[
+()=>{const d=pick([4,5,8,8,16,20,25,40]);let n;do n=R(1,d-1);while(gcd(n,d)>1);const s=Math.random()<.4?-1:1,v=s*n/d,st=[`A fraction bar means division: ${n} ÷ ${d}.`,`Long division: write ${n} as ${n}.000 and divide by ${d}: ${n} ÷ ${d} = ${fm(n/d)}.`];
+ if(100%d===0)st.push(`Shortcut: multiply top and bottom by ${100/d}: ${fr0(n*100/d,100)} = ${fm(n/d)} (hundredths).`);
+ st.push(s<0?`Keep the negative sign: <b>${fm(v)}</b>.`:`So the decimal is <b>${fm(v)}</b>.`);
+ return E('rat',`Write a decimal that is equivalent to ${s<0?M:''}${fr0(n,d)}.`,num(v),st,'The fraction bar means "divided by."')},
+()=>{let b,d,a,c;do{b=pick([2,3,4,5,6,8]);d=pick([2,3,4,5,6,8])}while(b===d);do a=R(1,b-1);while(gcd(a,b)>1);do c=R(1,d-1);while(gcd(c,d)>1);
+ const L=b*d/gcd(b,d),x=a*L/b,y=c*L/d,n=x-y;
+ return E('rat',`Evaluate: ${fr0(a,b)} + (${fr0(-c,d)})`,num(n/L,fr(n,L)),[`Find the least common denominator (LCD) of ${b} and ${d}: ${L}.`,`Rewrite each fraction with denominator ${L}: ${fr0(x,L)} + (${fr0(-y,L)}).`,`Add the numerators, keep the denominator: ${x} + (${M}${y}) = ${fm(n)}, giving ${fr0(n,L)}.`,gcd(n,L)>1?`Simplify: <b>${fr(n,L)}</b>.`:`It is already in simplest form: <b>${fr(n,L)}</b>.`],'You need a common denominator before you can add.')},
+()=>{let a,b,c,d;do{a=R(1,8);b=R(2,9);c=R(2,12);d=R(2,9)}while(gcd(a,b)>1||gcd(c,d)>1||c===d);const N=-(a*d),D=b*c,g=gcd(N,D);
+ return E('rat',`Evaluate: ${fr0(a,b)} ÷ (${fr0(-c,d)})`,num(N/D,fr(N,D)),[`Dividing by a fraction is the same as multiplying by its reciprocal (keep, change, flip): ${fr0(a,b)} · (${fr0(-d,c)}).`,`Multiply the numerators and the denominators: ${a} · ${d} = ${a*d} and ${b} · ${c} = ${D}.`,`A positive times a negative is negative: ${fr0(N,D)}.`,g>1?`Simplify by dividing top and bottom by ${g}: <b>${fr(N,D)}</b>.`:`It is already in simplest form: <b>${fr(N,D)}</b>.`],'Keep the first fraction, change ÷ to ·, flip the second fraction.')},
+()=>{const a=R(105,999)/100;let b;do b=R(15,99)/10;while(Math.abs(a-b)<.05);const v=b-a;
+ return E('rat',`Evaluate: ${M}${fm(a)} ${M} (${M}${fm(b)})`,num(v),[`Subtracting a negative means adding its opposite: ${M}${fm(a)} + ${fm(b)}.`,`Different signs: subtract the absolute values, lining up the decimal points: ${fm(Math.max(a,b))} ${M} ${fm(Math.min(a,b))} = ${fm(Math.abs(v))}.`,`Use the sign of the number with the larger absolute value: <b>${fm(v)}</b>.`],'Change "minus a negative" into "plus a positive," then line up the decimals.')},
+()=>{const w1=R(2,7),f1=pick([[1,2],[1,4],[3,4]]),w2=R(1,5),f2=pick([[1,4],[1,2],[3,4]]),k=pick([1,3,5,7]);
+ const n1=-(w1*f1[1]+f1[0]),n2=w2*f2[1]+f2[0],x1=n1*8/f1[1],x2=n2*8/f2[1],tot=x1+x2+k;
+ const mx=(w,f)=>`${w}${fr0(f[0],f[1])}`;
+ return MU('rat',`Evaluate: ${M}${mx(w1,f1)} ${M} (${M}${mx(w2,f2)}) + ${fr0(k,8)}`,[
+ {ask:`Write ${M}${mx(w1,f1)} as an improper fraction.`,a:num(n1/f1[1],fr0(n1,f1[1])),tip:'Multiply the whole number by the denominator, add the numerator, keep the negative sign.',why:`${w1} · ${f1[1]} + ${f1[0]} = ${-n1}, so ${M}${mx(w1,f1)} = ${fr0(n1,f1[1])}.`},
+ {ask:`Subtracting a negative means adding its opposite, so the problem becomes ${fr0(n1,f1[1])} + ${mx(w2,f2)} + ${fr0(k,8)}. Write ${mx(w2,f2)} as an improper fraction.`,a:num(n2/f2[1],fr0(n2,f2[1])),tip:'Whole number times denominator, plus numerator.',why:`${w2} · ${f2[1]} + ${f2[0]} = ${n2}, so ${mx(w2,f2)} = ${fr0(n2,f2[1])}.`},
+ {ask:`Use the common denominator 8 and add. What is the answer? (A fraction or mixed number is fine.)`,a:num(tot/8,fr(tot,8)),tip:`Rewrite each fraction over 8, then add the numerators.`,why:`${fr0(x1,8)} + ${fr0(x2,8)} + ${fr0(k,8)} = ${fr0(tot,8)}${gcd(tot,8)>1?' = '+fr(tot,8):''}.`}],'Change mixed numbers to improper fractions first.')},
+()=>{const q=R(2,9),d=pick([1.5,2.5,.5,1.2]),a=-q*d,c=R(11,89)/10,v=c-q;
+ return MU('rat',`Evaluate: ${fm(a)} ÷ ${fm(d)} ${M} (${M}${fm(c)})`,[
+ {ask:`Order of operations: divide first. What is ${fm(a)} ÷ ${fm(d)}?`,a:num(-q),tip:'Divide the absolute values, then use the sign rule: negative ÷ positive = negative.',why:`${fm(-a)} ÷ ${fm(d)} = ${q}, and negative ÷ positive is negative: ${M}${q}.`},
+ {ask:`Now finish: ${M}${q} ${M} (${M}${fm(c)}) = ?`,a:num(v),tip:'Subtracting a negative is adding its opposite.',why:`${M}${q} + ${fm(c)} = ${fm(v)}.`}],'Divide before you subtract.')}
+],
+ord:[
+()=>{const a=R(2,6),c=R(2,6),k=R(2,8),b=c*k,d=R(2,5),v=k*d-a*a;
+ return MU('ord',`Evaluate: ${M}${a}<sup>2</sup> + (${M}${b}) ÷ (${M}${c}) · ${d}`,[
+ {ask:`Exponents come first. What is ${M}${a}<sup>2</sup>?`,a:num(-a*a),tip:`The exponent belongs only to the ${a}, not to the negative sign.`,why:`${M}${a}<sup>2</sup> = ${M}(${a} · ${a}) = ${M}${a*a}. Only (${M}${a})<sup>2</sup> would be positive.`},
+ {ask:`Multiply and divide from left to right. What is (${M}${b}) ÷ (${M}${c})?`,a:num(k),tip:'Negative ÷ negative = positive.',why:`${b} ÷ ${c} = ${k}, and two negatives make a positive: ${k}.`},
+ {ask:`Next: ${k} · ${d} = ?`,a:num(k*d),tip:'Keep going left to right.',why:`${k} · ${d} = ${k*d}.`},
+ {ask:`Last, add: ${M}${a*a} + ${k*d} = ?`,a:num(v),tip:'Different signs: subtract the absolute values and keep the sign of the larger one.',why:`${M}${a*a} + ${k*d} = ${fm(v)}.`}],'GEMS / PEMDAS: grouping, exponents, multiply & divide left to right, add & subtract left to right.')},
+()=>{const a=R(2,9),b=R(8,15),c=R(2,b-1),d=R(2,12),v=a*(b-c)+d;
+ return E('ord',`Evaluate: [${a} · (${b} ${M} ${c})] + ${d}`,num(v),[`Innermost grouping first: (${b} ${M} ${c}) = ${b-c}.`,`Then the brackets: ${a} · ${b-c} = ${a*(b-c)}.`,`Finally add: ${a*(b-c)} + ${d} = <b>${v}</b>.`],'Start with the innermost parentheses and work outward.')},
+()=>{const a=R(10,30),b=R(2,6),c=R(2,6),d=R(2,5),v=a-b*c+d*d;
+ return E('ord',`Evaluate: ${a} ${M} ${b} · ${c} + ${d}<sup>2</sup>`,num(v),[`Exponents first: ${d}<sup>2</sup> = ${d*d}.`,`Multiply next: ${b} · ${c} = ${b*c}.`,`Add and subtract left to right: ${a} ${M} ${b*c} = ${a-b*c}, then ${fm(a-b*c)} + ${d*d} = <b>${fm(v)}</b>.`],'Exponents, then multiplication, then add/subtract from left to right.')}
+],
+exp:[
+()=>{let a,c,b;do{a=-R(2,9);c=R(2,12);b=nz(-9,9)}while(a+c===0);
+ return E('exp',`Simplify: ${M}${-a}n ${b<0?M:'+'} ${Math.abs(b)} + ${c}n`,lin(a+c,b,'n'),[`Like terms have the same variable part. The n-terms are ${M}${-a}n and ${c}n.`,`Combine them by adding the coefficients: ${M}${-a} + ${c} = ${fm(a+c)}, so ${ex(a+c,0,'n')}.`,`The constant ${fm(b)} has no like term. Answer: <b>${ex(a+c,b,'n')}</b>.`],'Group the terms that have n and add their coefficients.','n')},
+()=>{let a,b,c,d;do{a=R(2,6);b=R(2,5);c=R(1,9);d=R(2,9)}while(d===a*b);
+ return E('exp',`Simplify: ${M}${a}(${b}y ${M} ${c}) + ${d}y`,lin(d-a*b,a*c,'y'),[`Distribute ${M}${a} to both terms: ${M}${a} · ${b}y = ${M}${a*b}y and ${M}${a} · (${M}${c}) = +${a*c}.`,`Now you have ${M}${a*b}y + ${a*c} + ${d}y.`,`Combine like terms: ${M}${a*b}y + ${d}y = ${ex(d-a*b,0,'y')}. Answer: <b>${ex(d-a*b,a*c,'y')}</b>.`],'Distribute first (watch the negative), then combine like terms.','y')},
+()=>{const g=R(2,9);let a,b;do{a=R(2,9);b=R(1,9)}while(gcd(a,b)>1);const v=pick(['x','x','y','n']);
+ return E('exp',`Factor out the greatest common factor: ${g*a}${v} ${M} ${g*b}`,{k:'fac',g,a,b:-b,x:v,show:`${g}(${ex(a,-b,v)})`},[`The greatest number that divides both ${g*a} and ${g*b} is ${g}. That is the GCF.`,`Divide each term by ${g}: ${g*a}${v} ÷ ${g} = ${a}${v} and ${g*b} ÷ ${g} = ${b}.`,`Put the GCF outside the parentheses: <b>${g}(${ex(a,-b,v)})</b>. Check by distributing: ${g} · ${a}${v} ${M} ${g} · ${b} = ${g*a}${v} ${M} ${g*b}.`],'Find the biggest number that goes into both terms, then divide each term by it.',v)},
+()=>{let a,b,c,d,e;do{a=R(2,7);b=R(2,4);c=R(1,6);d=R(2,6);e=R(1,6)}while(a*b===d||d*e===a*c);
+ return MU('exp',`Simplify: ${a}(${b}n ${M} ${c}) ${M} ${d}(n ${M} ${e})`,[
+ {ask:`Distribute the ${a}: what is ${a}(${b}n ${M} ${c})?`,a:lin(a*b,-a*c,'n'),tip:`Multiply ${a} by each term inside the parentheses.`,why:`${a} · ${b}n = ${a*b}n and ${a} · (${M}${c}) = ${M}${a*c}, so ${ex(a*b,-a*c,'n')}.`},
+ {ask:`Distribute the ${M}${d}: what is ${M}${d}(n ${M} ${e})?`,a:lin(-d,d*e,'n'),tip:`The negative sign goes with the ${d}. Negative times negative is positive.`,why:`${M}${d} · n = ${M}${d}n and ${M}${d} · (${M}${e}) = +${d*e}, so ${ex(-d,d*e,'n')}.`},
+ {ask:`Combine like terms: ${ex(a*b,-a*c,'n')} ${M} ${d}n + ${d*e} = ?`,a:lin(a*b-d,d*e-a*c,'n'),tip:'Add the n-terms together, then the constants together.',why:`n-terms: ${a*b}n ${M} ${d}n = ${ex(a*b-d,0,'n')}. Constants: ${M}${a*c} + ${d*e} = ${fm(d*e-a*c)}. Answer: ${ex(a*b-d,d*e-a*c,'n')}.`}],'Distribute each number, then combine like terms.','n')},
+()=>{const a=R(2,9),b=R(2,9);
+ if(Math.random()<.5)return C('exp','Which equation shows the distributive property?',[`${a}(x + ${b}) = ${a}x + ${a*b}`,`${a}(x + ${b}) = ${a}x + ${b}`,`${a} + x = x + ${a}`,`(${a} + x) + ${b} = ${a} + (x + ${b})`],0,[`The distributive property multiplies the outside number by <i>every</i> term inside: ${a}(x + ${b}) = ${a} · x + ${a} · ${b} = ${a}x + ${a*b}.`,`${a}(x + ${b}) = ${a}x + ${b} forgot to multiply ${b} by ${a}.`,`${a} + x = x + ${a} is the commutative property (order changes).`,`(${a} + x) + ${b} = ${a} + (x + ${b}) is the associative property (grouping changes).`],'Distributive means the outside number multiplies everything inside.');
+ const P=[['Distributive',`${a}(x + ${b}) = ${a}x + ${a*b}`,'the outside number is multiplied by each term inside'],['Commutative',`${a} · x = x · ${a}`,'the order of the numbers changes'],['Associative',`(${a} + x) + ${b} = ${a} + (x + ${b})`,'the grouping (parentheses) changes, but the order does not'],['Identity','x + 0 = x','adding 0 (or multiplying by 1) keeps a number the same']],j=R(0,3);
+ return C('exp',`Which property is shown? &nbsp; ${P[j][1]}`,P.map(p=>p[0]+' property'),j,[`This is the <b>${P[j][0].toLowerCase()} property</b>: ${P[j][2]}.`],'Look at what changes: order, grouping, or multiplying into parentheses?')}
+],
+eq:[
+()=>{const a=R(31,99)/10,b=R(5,99)/10,v=a-b;
+ return E('eq',`Solve the equation: x ${M} ${fm(a)} = ${M}${fm(b)}`,num(v),[`x has ${fm(a)} subtracted from it. Undo it with the inverse operation: add ${fm(a)} to both sides.`,`x = ${M}${fm(b)} + ${fm(a)}.`,`Different signs: subtract the absolute values and keep the sign of the larger one: x = <b>${fm(v)}</b>.`],'Use the inverse operation of subtraction on both sides.','x')},
+()=>{let a,b;do{a=R(2,7);b=R(a+1,9)}while(gcd(a,b)>1);const k=nz(-9,9),c=a*k,y=-b*k;
+ return E('eq',`Solve for y: ${M}${fr0(a,b)}y = ${fm(c)}`,num(y),[`y is multiplied by ${M}${fr0(a,b)}. Undo it by multiplying both sides by the reciprocal, ${M}${fr0(b,a)}.`,`y = ${fm(c)} · (${M}${fr0(b,a)}).`,`${fm(c)} ÷ ${a} = ${fm(k)}, then ${fm(k)} · (${M}${b}) = <b>${fm(y)}</b>.`],'Multiply both sides by the reciprocal of the fraction (keep the sign).','y')},
+()=>{const a=pick([-1,1])*R(2,9),x=nz(-9,9),b=nz(-20,40),c=a*x+b,v=pick(['x','p','x']);
+ return E('eq',`Solve for ${v}: ${fm(a)}${v} ${b<0?M:'+'} ${Math.abs(b)} = ${fm(c)}`,num(x),[`Undo the ${b<0?'subtraction':'addition'} first: ${b<0?'add':'subtract'} ${Math.abs(b)} ${b<0?'to':'from'} both sides: ${fm(a)}${v} = ${fm(c-b)}.`,`Undo the multiplication: divide both sides by ${fm(a)}.`,`${v} = ${fm(c-b)} ÷ ${pn(a)} = <b>${fm(x)}</b>.`],'Two-step equation: undo adding/subtracting first, then undo multiplying.',v)},
+()=>{const a=R(2,9),w=a*nz(-9,9),b=R(1,12),c=w/a-b;
+ return E('eq',`Solve for w: ${fr0('w',a)} ${M} ${b} = ${fm(c)}`,num(w),[`Add ${b} to both sides: ${fr0('w',a)} = ${fm(c+b)}.`,`w is divided by ${a}, so multiply both sides by ${a}.`,`w = ${fm(c+b)} · ${a} = <b>${fm(w)}</b>.`],'Undo the subtraction first, then undo the division.','w')},
+()=>{const b=R(2,9),c=R(1,9),r=R(-5,12),a=b*(r+c);
+ return E('eq',`Solve for r: ${fm(a)} = ${b}(r + ${c})`,num(r),[`Divide both sides by ${b}: ${fm(a/b)} = r + ${c}. (Or distribute: ${fm(a)} = ${b}r + ${b*c}.)`,`Subtract ${c} from both sides: r = ${fm(a/b)} ${M} ${c}.`,`r = <b>${fm(r)}</b>.`],'Divide both sides by the number outside the parentheses, or distribute it.','r')},
+()=>{let a,b;do{a=R(2,5);b=R(a+1,9)}while(gcd(a,b)>1);const k=nz(-6,6),x=b*k,c=R(1,9),d=a*k-c;
+ return MU('eq',`Solve for x: ${fr0(a,b)}x ${M} ${c} = ${fm(d)}`,[
+ {ask:`Add ${c} to both sides. Then ${fr0(a,b)}x = ?`,a:num(a*k),tip:'Undo subtraction with addition.',why:`${fm(d)} + ${c} = ${fm(a*k)}, so ${fr0(a,b)}x = ${fm(a*k)}.`},
+ {ask:`Multiply both sides by the reciprocal ${fr0(b,a)}. x = ?`,a:num(x),tip:`Divide ${fm(a*k)} by ${a}, then multiply by ${b}.`,why:`${fm(a*k)} · ${fr0(b,a)} = ${fm(k)} · ${b} = ${fm(x)}.`}],'Undo the subtraction, then multiply by the reciprocal.','x')},
+()=>{const a=pick([4.5,2.5,1.5,3.5]),b=R(2,8);let m;do m=R(-6,8);while(m===b);const c=-a*(m-b),ab=a*b;
+ return MU('eq',`Solve for m: ${M}${fm(a)}(m ${M} ${b}) = ${fm(c)}`,[
+ {ask:`Distribute ${M}${fm(a)} to both terms. What is (${M}${fm(a)}) · (${M}${b})?`,a:num(ab),tip:'Negative times negative is positive.',why:`${fm(a)} · ${b} = ${fm(ab)}, so the equation is ${M}${fm(a)}m + ${fm(ab)} = ${fm(c)}.`},
+ {ask:`Subtract ${fm(ab)} from both sides. ${M}${fm(a)}m = ?`,a:num(c-ab),tip:`Work out ${fm(c)} ${M} ${fm(ab)}.`,why:`${fm(c)} ${M} ${fm(ab)} = ${fm(c-ab)}.`},
+ {ask:`Divide both sides by ${M}${fm(a)}. m = ?`,a:num(m),tip:'Watch the sign: you are dividing by a negative.',why:`${fm(c-ab)} ÷ (${M}${fm(a)}) = ${fm(m)}.`}],'Distribute first, then solve the two-step equation.','m')},
+()=>{let a,b,c,d,k;do{a=R(2,9);b=R(2,6);c=R(2,5);d=R(1,6);k=b*c-a}while(!k);const x=nz(-6,8),e=k*x-b*d;
+ return MU('eq',`Solve for x: ${M}${a}x + ${b}(${c}x ${M} ${d}) = ${fm(e)}`,[
+ {ask:`Distribute: ${b}(${c}x ${M} ${d}) = ?`,a:lin(b*c,-b*d,'x'),tip:`Multiply ${b} by each term inside.`,why:`${b} · ${c}x = ${b*c}x and ${b} · (${M}${d}) = ${M}${b*d}.`},
+ {ask:`Combine like terms on the left: ${M}${a}x + ${b*c}x ${M} ${b*d} = ?`,a:lin(k,-b*d,'x'),tip:'Add the coefficients of the x-terms.',why:`${M}${a} + ${b*c} = ${fm(k)}, so the left side is ${ex(k,-b*d,'x')}.`},
+ {ask:`Add ${b*d} to both sides. ${ex(k,0,'x')} = ?`,a:num(e+b*d),tip:'Undo the subtraction.',why:`${fm(e)} + ${b*d} = ${fm(e+b*d)}.`},
+ {ask:`Divide both sides by ${fm(k)}. x = ?`,a:num(x),tip:'Divide, then check the sign.',why:`${fm(e+b*d)} ÷ ${pn(k)} = ${fm(x)}.`}],'Distribute, combine like terms, then solve the two-step equation.','x')},
+()=>{const a=R(3,9),b=R(2,6),c=R(2,5),d=R(1,9),x=nz(-5,5),e=a-b*(c*x-d);
+ return C('eq',`Sandra solved ${a} ${M} ${b}(${c}x ${M} ${d}) = ${fm(e)}. Her first step was ${fm(a-b)}(${c}x ${M} ${d}) = ${fm(e)}. What did she do wrong?`,[`She subtracted ${a} ${M} ${b} first. The ${M}${b} must be distributed (multiplied) before subtracting.`,`She should have divided both sides by ${c} first.`,`She should have added ${fm(e)} to both sides first.`,`Nothing. Her first step is correct.`],0,[`Order of operations: multiplication comes before subtraction, and ${b} is multiplying the parentheses. So ${a} ${M} ${b} cannot be done first.`,`Correct first step, distribute ${M}${b}: ${a} ${M} ${b*c}x + ${b*d} = ${fm(e)}.`,`Combine the constants: ${M}${b*c}x + ${a+b*d} = ${fm(e)}.`,`Subtract ${a+b*d} from both sides: ${M}${b*c}x = ${fm(e-a-b*d)}.`,`Divide by ${M}${b*c}: <b>x = ${fm(x)}</b>.`],'Which comes first in order of operations: subtraction or multiplication?')}
+],
+ineq:[
+()=>{const a=R(3,15),b=R(1,15),op=pick(['<','<=','>','>=']),v=-b-a;
+ return E('ineq',`Solve: x + ${a} ${S[op]} ${M}${b}`,ineq('x',op,v),[`Subtract ${a} from both sides to get x alone.`,`x ${S[op]} ${M}${b} ${M} ${a}, so <b>x ${S[op]} ${fm(v)}</b>.`,`Adding or subtracting never flips the sign. The graph: ${nl(v,op)}`],'Solve it like an equation: undo the addition.','x')},
+()=>{const a=R(2,9),k=nz(-8,8),b=-a*k,op=pick(['<','<=','>','>=']),f=FL[op];
+ return E('ineq',`Solve: ${M}${a}x ${S[op]} ${fm(b)}`,ineq('x',f,k),[`Divide both sides by ${M}${a} to get x alone.`,`<b>Dividing by a negative number flips the inequality sign</b>: ${S[op]} becomes ${S[f]}.`,`x ${S[f]} ${fm(b)} ÷ (${M}${a}), so <b>x ${S[f]} ${fm(k)}</b>. ${nl(k,f)}`],'What happens to the sign when you divide by a negative number?','x')},
+()=>{const a=R(2,9),k=R(-6,8),b=R(1,15),c=a*k-b,op=pick(['<','<=','>','>=']),g=mc(graphOpts(k),['<','<=','>','>='].indexOf(op));
+ return MU('ineq',`Solve and graph: ${a}x ${M} ${b} ${S[op]} ${fm(c)}`,[
+ {ask:`Add ${b} to both sides. ${a}x ${S[op]} ?`,a:num(a*k),tip:'Undo the subtraction.',why:`${fm(c)} + ${b} = ${fm(a*k)}, so ${a}x ${S[op]} ${fm(a*k)}.`},
+ {ask:`Divide both sides by ${a}. Write the solution (start with x).`,a:ineq('x',op,k),tip:`${a} is positive. Does the sign need to flip?`,why:`Dividing by a positive number does not flip the sign: x ${S[op]} ${fm(k)}.`},
+ {ask:`Which graph shows x ${S[op]} ${fm(k)}?`,a:g,tip:'Closed dot for ≤ or ≥, open dot for < or >.',why:graphWhy(k,op)}],'Solve like a two-step equation, then graph.','x')},
+()=>{const a=R(2,9),k=R(-6,6),b=R(1,12),c=b-a*k,op=pick(['<','<=','>','>=']),f=FL[op],g=mc(graphOpts(k),['<','<=','>','>='].indexOf(f));
+ return MU('ineq',`Solve and graph: ${M}${a}x + ${b} ${S[op]} ${fm(c)}`,[
+ {ask:`Subtract ${b} from both sides. ${M}${a}x ${S[op]} ?`,a:num(c-b),tip:'Undo the addition.',why:`${fm(c)} ${M} ${b} = ${fm(c-b)}, so ${M}${a}x ${S[op]} ${fm(c-b)}.`},
+ {ask:`Divide both sides by ${M}${a}. Write the solution (start with x).`,a:ineq('x',f,k),tip:'You are dividing by a negative number. What happens to the sign?',why:`Dividing by a negative flips the sign: ${S[op]} becomes ${S[f]}, so x ${S[f]} ${fm(k)}.`},
+ {ask:`Which graph shows x ${S[f]} ${fm(k)}?`,a:g,tip:'Closed dot for ≤ or ≥, open dot for < or >.',why:graphWhy(k,f)}],'Undo the addition, then divide. Watch for a negative!','x')},
+()=>{const v=R(-8,8),op=pick(['<','<=','>','>=']);
+ return C('ineq',`Which number line shows x ${S[op]} ${fm(v)}?`,graphOpts(v),['<','<=','>','>='].indexOf(op),[graphWhy(v,op)],'Open or closed dot? Which way do the solutions go?')},
+()=>{const t=R(0,3),a=R(3,12),b=R(-9,30),c=R(2,9);
+ const D=[[`"${a} less than a number n is at least ${fm(b)}."`,[`n ${M} ${a} ≥ ${fm(b)}`,`${a} ${M} n ≥ ${fm(b)}`,`n ${M} ${a} ≤ ${fm(b)}`,`n ${M} ${a} &gt; ${fm(b)}`],[`"${a} less than n" means start with n and take away ${a}: n ${M} ${a}. (The order flips from how it is read.)`,`"At least" means that number or more: ≥.`]],
+ [`"${a} less than ${c} times a number n is at least ${fm(b)}."`,[`${c}n ${M} ${a} ≥ ${fm(b)}`,`${a} ${M} ${c}n ≥ ${fm(b)}`,`${c}n ${M} ${a} ≤ ${fm(b)}`,`${c}(n ${M} ${a}) ≥ ${fm(b)}`],[`"${c} times a number n" is ${c}n, and "${a} less than" that is ${c}n ${M} ${a}.`,`"At least" means that number or more: ≥.`]],
+ [`"The sum of a number n and ${a} is at most ${fm(b)}."`,[`n + ${a} ≤ ${fm(b)}`,`n + ${a} ≥ ${fm(b)}`,`n + ${a} &lt; ${fm(b)}`,`${a}n ≤ ${fm(b)}`],[`"Sum" means add: n + ${a}.`,`"At most" means that number or less: ≤.`]],
+ [`"${c} times a number n is more than ${fm(b)}."`,[`${c}n &gt; ${fm(b)}`,`${c}n ≥ ${fm(b)}`,`${c}n &lt; ${fm(b)}`,`${c} + n &gt; ${fm(b)}`],[`"${c} times a number n" means ${c}n.`,`"More than" means &gt; (not equal to). "At least" would be ≥.`]]][t];
+ return C('ineq',`Which inequality represents ${D[0]}`,D[1],0,D[2],'"At least" means ≥, "at most" means ≤, and "less than" flips the order.')},
+()=>{const P=[['Dividing both sides of an inequality by a positive number requires you to flip the inequality sign.',false,'Only multiplying or dividing by a <i>negative</i> number flips the sign. Dividing by a positive keeps it the same.'],['Multiplying both sides of an inequality by a negative number requires you to flip the inequality sign.',true,'Multiplying or dividing by a negative reverses the order of numbers (2 &lt; 3, but '+M+'2 &gt; '+M+'3), so the sign flips.'],['Adding a negative number to both sides of an inequality requires you to flip the sign.',false,'Adding or subtracting, even negative numbers, never flips the sign.'],['Dividing both sides of an inequality by a negative number requires you to flip the inequality sign.',true,'Multiplying or dividing by a negative reverses the order of numbers, so the sign flips.']],p=pick(P);
+ return {t:'ineq',ty:'mc',p:`True or false: ${p[0]}`,a:{k:'mc',opts:['True','False'],c:p[1]?0:1},steps:[`<b>${p[1]?'True':'False'}.</b> ${p[2]}`],h:'The sign flips only when you multiply or divide by a negative number.'}},
+()=>{const a=R(2,6),k=R(-6,3),b=R(1,10),c=b-a*k,w=k-2,chk=-a*w+b;
+ return C('ineq',`Which could be a value of x in the inequality ${M}${a}x + ${b} &gt; ${fm(c)}?`,[fm(w),fm(k),fm(k+1),fm(k+5)],0,[`Subtract ${b} from both sides: ${M}${a}x &gt; ${fm(c-b)}.`,`Divide by ${M}${a} and flip the sign: x &lt; ${fm(k)}.`,`${fm(k)} itself does not work (the sign is &lt;, not ≤). Only numbers less than ${fm(k)} work, so <b>${fm(w)}</b>.`,`Check: ${M}${a}(${fm(w)}) + ${b} = ${fm(chk)}, and ${fm(chk)} &gt; ${fm(c)}. It works.`],'Solve the inequality first, or test each choice by plugging it in.')}
+],
+word:[
+()=>{const a=R(3,20),b=R(5,35),v=b-a;
+ return E('word',`The temperature was ${M}${a}° at 5 a.m. and then rose ${b} degrees by 1 p.m. What was the temperature at 1 p.m.?`,num(v),[`Start at ${M}${a}. "Rose" means add: ${M}${a} + ${b}.`,`Different signs: subtract the absolute values: ${Math.max(a,b)} ${M} ${Math.min(a,b)} = ${Math.abs(v)}.`,`Keep the sign of the larger absolute value: the temperature was <b>${fm(v)}°</b>.`],'Below zero is negative. Rising means adding.')},
+()=>{const a=R(40,200),b=R(20,120),v=-(a+b);
+ return E('word',`A diver starts at the ocean's surface, descends ${a} feet, then descends another ${b} feet. Write the diver's final position as an integer.`,num(v),[`The surface is 0. Going down is negative: ${M}${a} and ${M}${b}.`,`${M}${a} + (${M}${b}): same signs, so add ${a} + ${b} = ${a+b} and keep the negative.`,`The diver is at <b>${fm(v)}</b> feet.`],'Down from sea level means negative numbers.')},
+()=>{const r=pick([120,180,240,280,320]),m=pick([1.5,2.5,3.5,.5]),v=-r*m;
+ return E('word',`A canyon path descends at a rate of ${r} feet per mile. What is the total change in elevation after ${m} miles?`,num(v),[`Descending means the elevation goes down, so the rate is ${M}${r} feet per mile.`,`Multiply the rate by the distance: ${M}${r} · ${m}.`,`${r} · ${m} = ${fm(r*m)}, and negative × positive = negative: <b>${fm(v)} feet</b>.`],'Rate × distance, and going down is negative.')},
+()=>{const a=R(20,180),b=R(10,90),c=R(15,120),v=-a+b-c;
+ return E('word',`A submarine is at ${M}${a} feet. It rises ${b} feet, then dives ${c} feet. What is its new position?`,num(v),[`Rising is adding and diving is subtracting: ${M}${a} + ${b} ${M} ${c}.`,`Left to right: ${M}${a} + ${b} = ${fm(b-a)}.`,`${fm(b-a)} ${M} ${c} = <b>${fm(v)}</b> feet.`],'Write it as one expression: start, plus the rise, minus the dive.')},
+()=>{const a=pick([20,24,28,30,35]),b=pick([.25,.4,.5,.75]),m=R(3,15)*4,T=Math.round((a+b*m)*100)/100,B=money(b).slice(1);
+ return MU('word',`A bicycle rental costs ${money(a)} per day plus ${money(b)} per mile. The total charge for 1 day is ${money(T)}. Let m be the number of miles.`,[
+ {ask:'Which equation models this scenario?',a:mc([`${a} + ${B}m = ${T}`,`${B} + ${a}m = ${T}`,`${a}m + ${B}m = ${T}`,`${a} + ${B} = ${T}m`],0),tip:'The per-mile cost is multiplied by the miles. The daily cost is added once.',why:`The ${money(a)} is paid once and ${money(b)} is paid for each mile (${B}m), so ${a} + ${B}m = ${T}.`},
+ {ask:'Solve it. How many miles were ridden?',a:num(m),tip:`Subtract ${a} from both sides, then divide by ${B}.`,why:`${T} ${M} ${a} = ${fm(T-a)}, and ${fm(T-a)} ÷ ${B} = ${m} miles.`}],'Fixed cost + (cost per mile × miles) = total.','m')}
+]};
+
+/* checking answers */
+const norm=s=>String(s).replace(/[−–—]/g,'-').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/=>/g,'>=').replace(/=</g,'<=').replace(/[·*×]/g,'').replace(/\s+/g,'').toLowerCase().replace(/\+-/g,'-').replace(/-\+/g,'-').replace(/--/g,'+');
+const parseNum=raw=>{let s=String(raw).replace(/[−–]/g,'-').trim().toLowerCase().replace(/^[a-z]\s*=\s*/,'');let m=s.match(/^(-?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+ if(m)return (m[1]?-1:1)*(+m[2]+ +m[3]/+m[4]);s=s.replace(/\s+/g,'');
+ if(m=s.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/))return +m[2]?m[1]/m[2]:NaN;
+ return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
+const parseLin=(raw,x)=>{let s=norm(raw);if(!s)return null;if(!/^[+-]/.test(s))s='+'+s;const t=s.match(/[+-][^+-]*/g);if(!t||t.join('')!==s)return null;let a=0,b=0;
+ for(const p of t){const m=p.match(/^([+-])(\d*\.?\d*)([a-z]?)$/);if(!m)return null;const sg=m[1]==='-'?-1:1;
+  if(m[3]){if(m[3]!==x)return null;const c=m[2]===''?1:parseFloat(m[2]);if(isNaN(c))return null;a+=sg*c}else{const c=parseFloat(m[2]);if(isNaN(c))return null;b+=sg*c}}
+ return {a,b}};
+const near=(a,b)=>Math.abs(a-b)<1e-6;
+const check=(sp,raw)=>{if(sp.k==='mc')return {ok:raw===sp.c};if(!String(raw).trim())return {bad:1,msg:'Type an answer first.'};
+ if(sp.k==='num'){const v=parseNum(raw);if(isNaN(v))return {bad:1,msg:`Type a number, like ${M}12, 0.875 or ${M}3/4.`};return {ok:near(v,sp.v)}}
+ if(sp.k==='expr'){const p=parseLin(raw,sp.x);if(!p)return {bad:1,msg:`Write it using ${sp.x}, like 3${sp.x} ${M} 4.`};return {ok:near(p.a,sp.a)&&near(p.b,sp.b)}}
+ if(sp.k==='fac'){const m=norm(raw).match(/^(-?\d*\.?\d*)\((.+)\)$/);if(!m)return {bad:1,msg:'Write it as a number times parentheses, like 3(…).'};
+  const g=m[1]===''?1:m[1]==='-'?-1:parseFloat(m[1]),p=parseLin(m[2],sp.x);if(!p)return {bad:1,msg:`Inside the parentheses, use ${sp.x}.`};
+  const eq=near(g*p.a,sp.g*sp.a)&&near(g*p.b,sp.g*sp.b);if(eq&&Math.abs(g)===sp.g)return {ok:true};
+  return {ok:false,msg:eq?'That is equal, but you did not pull out the greatest common factor. Can you take out more?':''}}
+ if(sp.k==='ineq'){const s=norm(raw);let m=s.match(/^([a-z])(<=|>=|<|>)(.+)$/),x,op,r;if(m)[,x,op,r]=m;else if(m=s.match(/^(.+?)(<=|>=|<|>)([a-z])$/)){[,r,op,x]=m;op=FL[op]}
+  else return {bad:1,msg:'Write it with the variable and a sign, like x ≥ ….'};const v=parseNum(r);if(isNaN(v)||x!==sp.x)return {bad:1,msg:`Write it like ${sp.x} &lt; (a number).`};
+  if(near(v,sp.v)&&op!==sp.op)return {ok:false,msg:op===FL[sp.op]?'The number is right, but check the direction of the sign. Did it need to flip?':'The number is right. Check whether it should include the number (≤ / ≥) or not (&lt; / &gt;).'};
+  return {ok:near(v,sp.v)&&op===sp.op}}
+ return {ok:false}};
+
+/* game state */
+const LS='midterm-summit-best';
+let best={};try{best=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+let st=null;
+const cur=()=>st.qs[st.i];
+const praise=['Nice!','Correct!','Yes!','Great work!','You got it!','Exactly right!'];
+const newRound=topic=>{const keys=Object.keys(G),qs=[];
+ if(topic==='mix'){const ts=shuffle(keys.slice());while(ts.length<10)ts.push(pick(keys));shuffle(ts).forEach(t=>qs.push(pick(G[t])()))}
+ else{let pool=[];while(qs.length<10){if(!pool.length)pool=shuffle(G[topic].slice());qs.push(pool.pop()())}}
+ st={topic,i:0,score:0,streak:0,end:false,qs:qs.map(q=>({...q,si:0,pts:0,tries:0,hint:false,done:false,ok:null,log:[],msg:null}))};draw(true)};
+
+const card=document.getElementById('card'),nav=document.getElementById('topics');
+const trail=document.getElementById('trail'),cl=document.getElementById('cl'),cps=document.getElementById('cps');
+let pos=0,anim=0;
+const sv=document.getElementById('sv');
+const fit=()=>{const w=sv.clientWidth,h=sv.clientHeight;if(!w||!h)return;const A=w/h,need=690;let W=Math.max(need,A*300),H=W/A,x=Math.min(Math.max(365-W/2,-800),1800-W);sv.setAttribute('viewBox',`${x.toFixed(1)} ${(300-H).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`)};
+const ro=new ResizeObserver(fit);ro.observe(sv);fit();
+const ptAt=f=>trail.getPointAtLength(trail.getTotalLength()*f);
+const moveClimber=to=>{cancelAnimationFrame(anim);const from=pos,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:700;
+ const step=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;pos=from+(to-from)*e;const p=ptAt(Math.max(.001,pos));cl.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)};
+
+const specOf=q=>q.ty==='multi'?q.s[Math.min(q.si,q.s.length-1)].a:q.a;
+const inputHTML=(sp,v)=>{if(sp.k==='mc')return `<div class="opts">${sp.opts.map((o,j)=>`<button class="opt" type="button" data-j="${j}">${o}</button>`).join('')}</div>`;
+ const keys=['−','/','.','(',')'];if(sp.k==='ineq')keys.push('<','>','≤','≥');if(v&&sp.k!=='num')keys.push(v);
+ const ph=sp.k==='num'?'Your answer':sp.k==='ineq'?`Like ${sp.x} ≥ 5`:sp.k==='fac'?'Like 3(…)':'Your answer';
+ return `<form class="in" id="f" autocomplete="off"><input id="ans" aria-label="Your answer" placeholder="${ph}" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">Check</button></form><div class="keys">${keys.map(k=>`<button type="button" class="key" data-k="${k}">${k}</button>`).join('')}</div>`};
+
+const tyName={easy:'Quick answer',multi:'Step by step',mc:'Pick one'};
+const howBox=(title,items)=>`<div class="how"><h3>${title}</h3><ol>${items.map(s=>`<li>${s}</li>`).join('')}</ol></div>`;
+
+const renderQ=()=>{const q=cur();let h=`<div class="tag"><i>${T[q.t]}</i><i>${tyName[q.ty]}</i><span>Problem ${st.i+1} of ${st.qs.length}</span></div><div class="prompt">${q.p}</div>`;
+ if(q.ty==='multi'){h+=`<div class="prog">${q.s.map((_,j)=>`<span class="${j<q.si||q.done?'on':''}"></span>`).join('')}</div>`;
+  const shown=q.log.length;if(shown)h+=`<ol class="done">${q.s.slice(0,shown).map((s,j)=>`<li class="${q.log[j]?'':'no'}"><small>Step ${j+1}: ${s.ask}</small>${s.why}</li>`).join('')}</ol>`;
+  if(!q.done){const s=q.s[q.si];h+=`<div class="ask">Step ${q.si+1} of ${q.s.length}: ${s.ask}</div>${inputHTML(s.a,q.v)}`}}
+ else if(!q.done)h+=inputHTML(q.a,q.v);
+ if(!q.done)h+=`<div class="row"><button class="btn ghost" id="hint" type="button">Hint</button><button class="btn ghost" id="show" type="button">Show me how</button></div>`;
+ h+=`<div class="fb ${q.msg?q.msg.c:''}" role="status">${q.msg?q.msg.t:''}</div>`;
+ if(q.hintText&&!q.done)h+=`<div class="how"><h3>Hint</h3><p style="margin:0">${q.hintText}</p></div>`;
+ if(q.done){if(q.ty!=='multi'){const sp=q.a,ans=sp.k==='mc'?sp.opts[sp.c]:sp.show;h+=howBox(`How to solve it · answer: ${ans}`,q.steps)}
+  h+=`<div class="row"><button class="btn" id="next" type="button">${st.i+1<st.qs.length?'Next problem':'See my results'}</button></div>`}
+ card.innerHTML=h};
+
+const renderEnd=()=>{const ok=st.qs.filter(q=>q.ok).length,by={};st.qs.forEach(q=>{(by[q.t]??=[0,0])[1]++;if(q.ok)by[q.t][0]++});
+ const b=best[st.topic]||0,isBest=st.score>=b&&st.score>0;if(st.score>b){best[st.topic]=st.score;try{localStorage.setItem(LS,JSON.stringify(best))}catch(e){}}
+ const miss=st.qs.filter(q=>!q.ok);
+ card.innerHTML=`<h2 class="big">${ok>=8?'Summit reached. Ready for the midterm!':ok>=5?'Summit reached. Solid climb!':'Summit reached. Let’s review!'}</h2>
+ <div class="sum"><div><b>${ok}/${st.qs.length}</b>correct</div><div><b>${st.score}</b>points</div><div><b>${Math.max(st.score,b)}</b>${isBest?'new best!':'best score'}</div></div>
+ <h3>By topic</h3><div class="bars">${Object.entries(by).map(([t,[o,n]])=>`<div class="bar"><span>${T[t]}</span><div class="tr"><i style="width:${o/n*100}%"></i></div><b>${o}/${n}</b></div>`).join('')}</div>
+ ${miss.length?`<h3>Review these</h3>${miss.map(q=>`<details><summary>${q.p}</summary>${howBox('Steps',q.ty==='multi'?q.s.map(s=>s.why):q.steps)}</details>`).join('')}`:'<p>No misses. Perfect climb!</p>'}
+ <div class="row"><button class="btn" id="again" type="button">Climb again</button></div>`};
+
+const draw=(fresh)=>{nav.innerHTML=[['mix','Mixed midterm'],...Object.entries(T)].map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${st.topic===k}">${n}</button>`).join('');
+ const done=st.qs.filter(q=>q.done).length;
+ document.getElementById('hs').textContent=st.score;document.getElementById('hk').textContent=st.streak;document.getElementById('hq').textContent=st.end?'done':`${Math.min(st.i+1,10)}/10`;
+ cps.innerHTML=st.qs.map((q,j)=>{const p=ptAt((j+1)/10);return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${q.done?(q.ok?'var(--acc)':'#9aa5a8'):'#fff'}" stroke="#fff" stroke-width="2" opacity="${q.done?1:.6}"/>`}).join('');
+ moveClimber(done/10);
+ st.end?renderEnd():renderQ();
+ const fine=matchMedia('(pointer:fine)').matches,a=document.getElementById('ans'),n=document.getElementById('next');
+ if(fine&&a)a.focus();else if(n&&!fresh)n.focus({preventScroll:true})};
+
+const finish=ok=>{const q=cur();q.done=true;q.ok=q.ty==='multi'?ok&&q.log.every(Boolean):ok;
+ if(q.ok){if(q.ty==='multi'){q.pts+=4;st.score+=4}st.streak++;if(st.streak>=3){st.score+=2}q.msg={c:'ok',t:`${pick(praise)}${st.streak>=3?` ${st.streak} in a row: +2 streak bonus.`:''}`}}
+ else{st.streak=0;if(!q.msg||q.msg.c!=='bad'||q.ty==='multi')q.msg={c:'bad',t:'Not this time. Read through the steps below.'}}};
+
+const advance=ok=>{const q=cur();q.tries=0;q.hintText=null;
+ if(q.ty==='multi'){q.log.push(ok);q.si++;if(q.si>=q.s.length)return finish(true);q.msg=ok?{c:'ok',t:pick(praise)+' On to the next step.'}:{c:'bad',t:'Here is how that step works. Keep going.'}}
+ else finish(ok)};
+
+const submit=raw=>{const q=cur();if(q.done)return;const sp=specOf(q),r=check(sp,raw);
+ if(r.bad){q.msg={c:'bad',t:r.msg};return draw()}
+ if(r.ok){const base=q.ty==='multi'?4:10;let p=q.tries?base/2:base;if(q.hint)p=Math.ceil(p/2);q.pts=(q.pts||0)+p;st.score+=p;q.hint=false;advance(true)}
+ else{q.tries++;if(q.tries>=2||sp.k==='mc'&&sp.opts.length===2){q.msg={c:'bad',t:q.ty==='multi'?'':'Not quite.'};advance(false)}else q.msg={c:'bad',t:r.msg||'Not quite. Try once more, or tap Hint.'}}
+ draw()};
+
+card.addEventListener('submit',e=>{e.preventDefault();submit(document.getElementById('ans').value)});
+card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=st.end?null:cur();
+ if(b.classList.contains('opt'))return submit(+b.dataset.j);
+ if(b.classList.contains('key')){const a=document.getElementById('ans'),k=b.dataset.k,s=a.selectionStart??a.value.length,en=a.selectionEnd??s;a.value=a.value.slice(0,s)+k+a.value.slice(en);a.focus();a.setSelectionRange(s+k.length,s+k.length);return}
+ if(b.id==='hint'){q.hint=true;q.hintText=q.ty==='multi'?q.s[q.si].tip:q.h;return draw()}
+ if(b.id==='show'){q.msg={c:'bad',t:q.ty==='multi'?'':'Here is how to solve it.'};advance(false);return draw()}
+ if(b.id==='next'){st.i++;if(st.i>=st.qs.length)st.end=true;draw();window.scrollTo({top:card.getBoundingClientRect().top+scrollY-80,behavior:'smooth'});return}
+ if(b.id==='again')newRound(st.topic)});
+nav.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)newRound(b.dataset.t)});
+
+window.__t={G,check};
+window.claude?.hot?.snapshot?.(()=>st);
+const start=d=>{if(d&&d.qs&&d.qs.length){st=d;draw(true)}else newRound('mix')};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
