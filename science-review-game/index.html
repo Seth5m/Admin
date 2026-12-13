@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science terms review</title>
+<meta name="claude:search" content="A middle-school science vocabulary game that combines 54 terms from three chapter sets: the nature of science and measurement, classifying life, and cells. Pick which sets to play, then match definitions to terms for points and streaks, flip through flashcards, or type each term from its definition. Bright lab-themed game board in deep blue with yellow, green and red chapter colors, like a trivia or flashcard game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#1d2b6b,#0d1330);--band:light-dark(#2a3c8f,#18224d);--band2:light-dark(#34479f,#212c5e);
+--card:light-dark(#ffffff,#1a2247);--ink:light-dark(#151a33,#eef1ff);--soft:light-dark(#5a6284,#a9b1d6);--line:light-dark(#dfe3f3,#2f3a6a);
+--acc:#ffd23f;--ok:#1fb47a;--bad:#ef4a5a;--hi:light-dark(#3b56d6,#8ea2ff);
+--sci:#ffd23f;--life:#5cc97a;--cells:#ff7a6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:#fff;font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,.big b,.hud b{font-family:Fredoka,Lexend,system-ui,sans-serif}
+
+header{max-width:900px;margin:0 auto;padding:18px 16px 6px;display:flex;align-items:center;gap:16px}
+header svg{flex:none;width:clamp(120px,24vw,200px);height:auto}
+h1{font-size:clamp(30px,5.5vw,48px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:6px 0 0;color:#c8cff5;font-size:15px}
+main{max-width:900px;margin:0 auto;padding:8px 16px 48px}
+
+.sets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.set{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px 6px 8px;border-radius:14px;border:2px solid var(--band2);background:var(--band);color:#fff;font-weight:600;font-size:15px;text-align:start}
+.set i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 13px Lexend,sans-serif;color:#1a1a1a;background:var(--c)}
+.set small{display:block;font-weight:400;color:#c8cff5;font-size:13px;line-height:1.2}
+.set[aria-pressed=false]{opacity:.5}
+.set[aria-pressed=false] i{background:transparent;border:2px dashed var(--c);color:var(--c)}
+
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--band);border-radius:16px;padding:5px;margin-bottom:14px}
+.modes button{min-height:46px;border:0;border-radius:12px;background:transparent;color:#dfe4ff;font-weight:600;font-size:15px}
+.modes button[aria-selected=true]{background:var(--acc);color:#1a1a1a}
+
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.hud div{background:var(--band);border-radius:14px;padding:8px 12px}
+.hud b{display:block;font-size:clamp(22px,4vw,30px);line-height:1.1;font-weight:600}
+.hud span{font-size:13px;color:#c8cff5}
+.hud .pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.15)}}
+@media(max-width:480px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{height:10px;background:var(--band);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 14px 0 rgba(0,0,0,.18)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:8px}
+.tag::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.def{font-size:clamp(20px,3.6vw,27px);line-height:1.3;font-weight:600;margin:0 0 20px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{min-height:62px;text-align:start;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:10px 14px;font-size:17px;font-weight:600;display:flex;gap:12px;align-items:center;transition:transform .1s,border-color .1s}
+.opt:hover:not(:disabled){border-color:var(--hi);transform:translateY(-2px)}
+.opt kbd{flex:none;width:28px;height:28px;border-radius:8px;background:var(--line);display:grid;place-items:center;font:600 14px Lexend,sans-serif}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.right kbd,.opt.wrong kbd{background:rgba(255,255,255,.25)}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.right):not(.wrong){opacity:.5}
+.extra{margin:16px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--hi) 9%,transparent);color:var(--ink);font-size:15px}
+.extra b{color:var(--hi)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;min-height:48px}
+.msg{font-weight:600;font-size:17px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.go{background:var(--acc);color:#1a1a1a;border:0;border-radius:12px;padding:10px 24px;font-weight:800;font-size:17px;min-height:48px}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px 18px;font-weight:600;min-height:48px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.end h2{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px}
+.big{display:flex;flex-wrap:wrap;gap:28px;margin:16px 0}
+.big b{display:block;font-size:clamp(34px,7vw,52px);line-height:1;font-weight:600;color:var(--hi)}
+.big span{color:var(--soft);font-size:14px}
+.miss{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.miss li{border-inline-start:4px solid var(--bad);padding:6px 12px;background:color-mix(in srgb,var(--bad) 8%,transparent);border-radius:0 10px 10px 0}
+.miss strong{display:block}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+
+.stage{perspective:1400px}
+.fc{position:relative;display:block;width:100%;height:clamp(300px,52vh,420px);transform-style:preserve-3d;transition:transform .5s;border:0;padding:0;background:none}
+.fc.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;text-align:left;box-shadow:0 14px 0 rgba(0,0,0,.18)}
+.face .top{background:var(--c);color:#1a1a1a;display:flex;justify-content:space-between;padding:8px 18px;font-size:13px;font-weight:600}
+.face .body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 26px;overflow:auto}
+.front .body{align-items:center;text-align:center}
+.front h2{font-size:clamp(30px,7vw,50px);line-height:1.05;margin:0}
+.front h2.long{font-family:Lexend,sans-serif;font-size:clamp(18px,3.8vw,24px);line-height:1.4;font-weight:500}
+.front small{color:var(--soft);margin-top:14px}
+.back{transform:rotateY(180deg)}
+.back h3{margin:0 0 8px;color:var(--hi);font-size:16px}
+.back p{font-size:clamp(18px,3.6vw,22px);line-height:1.4;margin:0}
+.back p.term{font:600 clamp(28px,6vw,42px)/1.1 Fredoka,sans-serif}
+.back .x{color:var(--soft);margin:14px 0 0;font-size:15px}
+.fctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px}
+.fctl .count{margin-inline:auto;font-weight:600}
+.fctl button{min-height:46px;border-radius:12px;border:0;background:var(--band);color:#fff;padding:0 16px;font-weight:600}
+.fctl button.on{background:var(--acc);color:#1a1a1a}
+.tip{color:#c8cff5;font-size:14px;margin-top:10px}
+
+.typein{display:flex;flex-wrap:wrap;gap:10px}
+.typein input{flex:1 1 220px;min-height:52px;font-size:18px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;background:transparent;color:var(--ink)}
+.typein input.ok{border-color:var(--ok)}.typein input.no{border-color:var(--bad)}
+.hint{font:600 20px/1.4 Lexend,monospace;letter-spacing:.12em;color:var(--hi);margin:0 0 12px;overflow-wrap:anywhere}
+
+.empty{text-align:center;padding:40px 16px}
+.best{color:#c8cff5;font-size:14px;margin:12px 2px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 200 120" aria-hidden="true">
+  <rect x="4" y="100" width="192" height="8" rx="3" fill="#2a3c8f"/>
+  <g>
+    <circle cx="34" cy="26" r="4" fill="#ffd23f"/><circle cx="42" cy="16" r="3" fill="#9fe8c9"/><circle cx="38" cy="34" r="2.5" fill="#fff"/>
+    <path d="M28 40h18v18l16 32a6 6 0 0 1-5 9H17a6 6 0 0 1-5-9l16-32z" fill="#fff"/>
+    <path d="M20 76h34l8 16a4 4 0 0 1-3.5 6h-43A4 4 0 0 1 12 92z" fill="#ffd23f"/>
+    <rect x="25" y="36" width="24" height="6" rx="2" fill="#c8cff5"/>
+  </g>
+  <g transform="translate(78 14)">
+    <ellipse cx="36" cy="44" rx="34" ry="28" fill="#5cc97a"/>
+    <ellipse cx="36" cy="44" rx="34" ry="28" fill="none" stroke="#2f8a4b" stroke-width="3"/>
+    <circle cx="40" cy="42" r="11" fill="#2f6a3b"/><circle cx="43" cy="39" r="4" fill="#9fe8c9"/>
+    <ellipse cx="18" cy="52" rx="6" ry="3" fill="#ffd23f" transform="rotate(-20 18 52)"/>
+    <ellipse cx="56" cy="30" rx="5" ry="2.5" fill="#ff7a6b" transform="rotate(30 56 30)"/>
+    <circle cx="22" cy="32" r="2" fill="#fff"/><circle cx="54" cy="56" r="2" fill="#fff"/>
+  </g>
+  <g fill="#fff">
+    <rect x="160" y="92" width="34" height="8" rx="2"/>
+    <rect x="174" y="40" width="7" height="52" rx="2" fill="#c8cff5"/>
+    <path d="M156 22l22-8 4 12-22 8z"/>
+    <rect x="150" y="32" width="10" height="16" rx="2" transform="rotate(-20 155 40)" fill="#ff7a6b"/>
+    <rect x="152" y="66" width="30" height="5" rx="2" fill="#ffd23f"/>
+  </g>
+</svg>
+<div><h1>Science terms review</h1><p>All 54 flashcard terms from your three study sets in one game.</p></div>
+</header>
+
+<main>
+<div class="sets" id="sets" role="group" aria-label="Which sets to play"></div>
+<div class="modes" role="tablist">
+  <button role="tab" aria-selected="true" data-m="quiz">Quiz game</button>
+  <button role="tab" aria-selected="false" data-m="cards">Flashcards</button>
+  <button role="tab" aria-selected="false" data-m="type">Type it</button>
+</div>
+
+<section id="v-quiz">
+  <div class="hud">
+    <div><b id="q-score">0</b><span>Points</span></div>
+    <div><b id="q-count">1/54</b><span>Question</span></div>
+    <div><b id="q-right">0</b><span>Correct</span></div>
+    <div><b id="q-streak">0</b><span>Streak</span></div>
+  </div>
+  <div class="bar"><i id="q-prog"></i></div>
+  <div class="card" id="q-game">
+    <span class="tag" id="q-tag"></span>
+    <p class="def" id="q-def"></p>
+    <div class="opts" id="q-opts"></div>
+    <div id="q-extra"></div>
+    <div class="foot"><span class="msg" id="q-msg" role="status" aria-live="polite"></span><button class="go" id="q-next" hidden>Next</button></div>
+  </div>
+  <div class="card end" id="q-end" hidden></div>
+  <p class="best" id="q-best"></p>
+</section>
+
+<section id="v-cards" hidden>
+  <div class="stage">
+    <button class="fc" id="fc" aria-label="Flashcard, tap to flip">
+      <div class="face front"><div class="top"><span id="f-set"></span><span id="f-num"></span></div><div class="body"><h2 id="f-front"></h2><small id="f-hint"></small></div></div>
+      <div class="face back"><div class="top"><span id="b-set"></span><span id="b-num"></span></div><div class="body"><h3 id="b-label"></h3><p id="b-main"></p><p class="x" id="b-x"></p></div></div>
+    </button>
+  </div>
+  <div class="fctl">
+    <button id="f-prev" aria-label="Previous card">← Back</button>
+    <span class="count" id="f-count"></span>
+    <button id="f-next" aria-label="Next card">Next →</button>
+  </div>
+  <div class="fctl">
+    <button id="f-shuf">Shuffle</button>
+    <button id="f-order">Card order</button>
+    <button id="f-swap">Definition first</button>
+  </div>
+  <p class="tip">Arrow keys move between cards, space flips.</p>
+</section>
+
+<section id="v-type" hidden>
+  <div class="hud">
+    <div><b id="t-right">0</b><span>Correct</span></div>
+    <div><b id="t-count">1/54</b><span>Term</span></div>
+    <div><b id="t-hints">0</b><span>Hints used</span></div>
+    <div><b id="t-streak">0</b><span>Streak</span></div>
+  </div>
+  <div class="bar"><i id="t-prog"></i></div>
+  <div class="card" id="t-game">
+    <span class="tag" id="t-tag"></span>
+    <p class="def" id="t-def"></p>
+    <p class="hint" id="t-hint" hidden></p>
+    <form class="typein" id="t-form" autocomplete="off">
+      <input id="t-in" aria-label="Type the term" placeholder="Type the term" autocapitalize="off" spellcheck="false">
+      <button class="go" id="t-check">Check</button>
+    </form>
+    <div id="t-extra"></div>
+    <div class="foot">
+      <span class="msg" id="t-msg" role="status" aria-live="polite"></span>
+      <div class="row"><button class="ghost" id="t-hintb" type="button">Hint</button><button class="ghost" id="t-skip" type="button">Show answer</button><button class="go" id="t-next" type="button" hidden>Next</button></div>
+    </div>
+  </div>
+  <div class="card end" id="t-end" hidden></div>
+</section>
+
+<div class="card empty" id="empty" hidden><h2>Pick at least one set</h2><p>Tap a set above to turn it on.</p></div>
+</main>
+
+<script>
+{
+const SETS={
+  sci:{name:'Science basics',sub:'Ch 1 · 20 terms',short:'CH 1 · SCIENCE BASICS',c:'var(--sci)',k:'S'},
+  life:{name:'Classifying life',sub:'Ch 1 · 13 terms',short:'CH 1 · CLASSIFYING LIFE',c:'var(--life)',k:'L'},
+  cells:{name:'Cells',sub:'Ch 2 · 21 terms',short:'CH 2 · CELLS',c:'var(--cells)',k:'C'}
+};
+const RAW={
+sci:[
+['Science','The study of the natural world.','Lesson 1'],
+['Observation','Information gathered using your senses or tools.','Lesson 1'],
+['Inference','A conclusion based on observations.','Lesson 1'],
+['Hypothesis','A testable explanation for something.','Lesson 1'],
+['Prediction','What you think will happen.','Lesson 1'],
+['Technology','Tools and inventions used to solve problems.','Lesson 1'],
+['Scientific theory','A well-tested explanation supported by evidence.','Lesson 1'],
+['Scientific law','A statement that describes a pattern in nature.','Lesson 1'],
+['Description','Telling what something is like.','Lesson 2'],
+['Explanation','Telling how or why something happens.','Lesson 2'],
+['International','Involving or shared by different countries.','Lesson 2'],
+['System of Units','A standard system used for measurements.','Lesson 2'],
+['Accuracy','How close a measurement is to the correct value.','Lesson 2'],
+['Precision','How close repeated measurements are to each other.','Lesson 2'],
+['Significant digits','The meaningful numbers in a measurement.','Lesson 2'],
+['Variable','Something that can change in an experiment.','Lesson 3'],
+['Dependent variable','What you measure in an experiment.','Lesson 3'],
+['Independent variable','What you change in an experiment.','Lesson 3'],
+['Constants','Things kept the same during an experiment.','Lesson 3'],
+['Critical thinking','Carefully examining information before making a decision.','Lesson 3']
+],
+life:[
+['Organism','Something that has all the characteristics of life.','Living things are made of cells, are organized, grow and develop, and keep homeostasis. A tadpole growing into a frog is an organism growing and developing.',20],
+['Cell','The smallest unit of life.','Every living thing is made of one cell or many cells. Inside, cells have structures with specific jobs, like rooms in a house.',21],
+['Unicellular','Living things that are made of only one cell.','Example: a paramecium. A unicellular organism grows as its one cell increases in size.',22],
+['Multicellular','Living things that are made of two or more cells.','Some have only a few cells, others trillions. Their cells form groups with specialized jobs, like digestion or movement. They grow as the number of cells increases.',23],
+['Homeostasis',"An organism's ability to maintain steady internal conditions when outside conditions change.","Say it: hoh mee oh STAY sus. Your body sweats, shivers or changes blood flow to stay at 37°C. A paramecium's contractile vacuole pumps out extra water.",24],
+['Binomial nomenclature',"Linnaeus's naming system that gives each organism a two-word scientific name.",'Example: Ursus arctos (brown bear). First word = genus. The second word might describe the organism\'s appearance or behavior.',25],
+['Species','A group of organisms that have similar traits and are able to produce fertile offspring.','Each species has its own scientific name, so scientists everywhere use the same name for it.',26],
+['Genus','A group of similar species.','Plural: genera. In Ursus arctos, Ursus is the genus. Genera group into families, then orders, classes, phyla, kingdoms and domains.',27],
+['Dichotomous key','A series of descriptions arranged in pairs that leads the user to the identification of an unknown organism.','Each choice leads to another pair of statements or to the organism\'s name. Example: "Does the fish\'s mouth extend past its eye?"',28],
+['Cladogram','A branched diagram that shows the relationships among organisms, including common ancestors.','Like a family tree. Each characteristic (lungs, claws, fur) is found in all the species to its right.',29],
+['Light microscope','A microscope that uses light and lenses to enlarge an image of an object.','Magnifies up to 1,500 times; resolution about 0.2 micrometers. Can view living or nonliving things. Some objects must be stained with dye.',30],
+['Compound microscope','A light microscope that uses more than one lens to magnify an object.','Objective lens magnifies first, then the ocular lens. Total magnification = ocular × objective (10× × 10× = 100×).',31],
+['Electron microscope',"A microscope that uses a magnetic field to focus a beam of electrons through an object or onto an object's surface.",'Magnifies 100,000 times or more. TEM: electrons pass through thin slices (dead things only). SEM: electrons bounce off for a 3-D surface image.',32]
+],
+cells:[
+['Cell theory','States that all living things are made of one or more cells, the cell is the smallest unit of life, and all new cells come from preexisting cells.','Developed from the work of Schleiden (plant cells), Schwann (animal cells) and Virchow (cells come from cells).',33],
+['Macromolecule','A substance that forms by joining many small molecules together.','Like train cars hooked together. The four types: nucleic acids, proteins, lipids, carbohydrates.',34],
+['Nucleic acid','A macromolecule that forms when long chains of molecules called nucleotides join together.','DNA and RNA are nucleic acids. They contain genetic information.',35],
+['Protein','A long chain of amino acid molecules.','Jobs: communication, transport, breaking down substances, structural support. Examples: amylase (saliva), keratin (hair).',36],
+['Lipid','A large macromolecule that does not dissolve in water.','Major part of cell membranes; energy storage and communication. Examples: cholesterol, phospholipids, vitamin A.',37],
+['Carbohydrate','One sugar molecule, two sugar molecules, or a long chain of sugar molecules.','Store energy, give structural support, help cells communicate. Sugars, starches, and cellulose (plant cell walls).',38],
+['Cell membrane','A flexible covering that protects the inside of a cell from the environment outside a cell.','Every cell has one. Mostly made of proteins and phospholipids.',39],
+['Cell wall','A stiff structure outside the cell membrane.','Protects from viruses and harmful organisms; gives shape and support. Found in plants, fungi, bacteria, some protists.',40],
+['Cytoplasm','A fluid inside a cell that contains salts and other molecules.',"Most of a cell's water is here. It also holds the cytoskeleton.",41],
+['Cytoskeleton','A network of threadlike proteins that are joined together.','Forms a framework that gives a cell its shape and helps it move. Cilia and flagella are made of the same proteins.',42],
+['Organelle','A structure in a eukaryotic cell that has a specialized function.','Most organelles are surrounded by membranes. They let a cell do many jobs at the same time.',43],
+['Nucleus','The part of a eukaryotic cell that directs cell activities and contains genetic information stored in DNA.','Largest organelle. DNA is organized into chromosomes. Contains the nucleolus; surrounded by the nuclear envelope.',44],
+['Chloroplast','A membrane-bound organelle that uses light energy and makes food (a sugar called glucose) from water and carbon dioxide in a process called photosynthesis.','Found in plant cells and some protists, such as algae.',45],
+['Eukaryotic cell','A cell whose genetic material is surrounded by a membrane, and which has other structures called organelles.','Plants, animals, fungi and protists. Usually larger: about 10 prokaryotic cells fit inside one.',46],
+['Prokaryotic cell','A cell whose genetic material is not surrounded by a membrane.','The genetic material floats freely in the cytoplasm. Most are unicellular organisms called prokaryotes.',47],
+['Endoplasmic reticulum (ER)','A weblike organelle that spreads from the nucleus throughout most of the cytoplasm.','Rough ER has ribosomes and makes proteins. Smooth ER has no ribosomes, makes lipids, and removes harmful substances.',48],
+['Ribosome','A small structure where proteins are made.','Not surrounded by a membrane. Found in the cytoplasm or attached to the ER. Made by the nucleolus.',49],
+['Mitochondria','Organelles where energy is released during chemical reactions and stored in high-energy molecules called ATP.','Singular: mitochondrion. Surrounded by two membranes. ATP is the fuel for growth, cell division and transport.',50],
+['Golgi apparatus','An organelle near the ER that prepares proteins for their specific jobs, then packages them into vesicles.','Looks like a stack of pancakes. Vesicles carry substances from one area of a cell to another.',51],
+['Lysosome','A vesicle in an animal cell that contains substances that help break down and recycle cellular components.',"Think: the cell's recycling center.",52],
+['Vacuole','An organelle that stores food, water, and waste material.','A plant cell usually has one large vacuole; some animal cells have many small ones.',53]
+]};
+const ALT={'endoplasmic reticulum':['er'],'mitochondria':['mitochondrion'],'golgi apparatus':['golgi','golgi body'],'system of units':['international system of units','si','si units'],
+  'constants':['constant'],'compound microscope':['compound light microscope'],'dichotomous key':['dichotomous'],'eukaryotic cell':['eukaryotic','eukaryote'],'prokaryotic cell':['prokaryotic','prokaryote'],
+  'cell theory':['the cell theory'],'significant digits':['significant figures','sig figs'],'binomial nomenclature':['binomial'],'scientific theory':['theory'],'scientific law':['law']};
+
+const ALL=[];
+for(const s in RAW)RAW[s].forEach((r,i)=>ALL.push({id:s+i,s,t:r[0],d:r[1],x:s==='sci'?'':r[2],n:s==='sci'?i+1:r[3],l:s==='sci'?r[2]:''}));
+
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem('scireview-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('scireview-'+k,JSON.stringify(v))}catch(e){}}};
+const bump=el=>{el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')};
+const setTag=(el,q)=>{el.style.setProperty('--c',SETS[q.s].c);el.textContent=SETS[q.s].name+(q.l?' · '+q.l:'')};
+const extraHTML=q=>q.x?`<p class="extra"><b>${esc(q.t)}:</b> ${esc(q.x)}</p>`:'';
+
+/* sets */
+let on=store.get('sets',['sci','life','cells']).filter(s=>SETS[s]);if(!on.length)on=Object.keys(SETS);
+let mode=store.get('mode','quiz');if(!['quiz','cards','type'].includes(mode))mode='quiz';
+const pool=()=>ALL.filter(q=>on.includes(q.s));
+function drawSets(){
+  $('sets').innerHTML=Object.entries(SETS).map(([k,v])=>`<button class="set" data-s="${k}" aria-pressed="${on.includes(k)}" style="--c:${v.c}"><i>${v.k}</i><span>${v.name}<small>${v.sub}</small></span></button>`).join('');
+}
+$('sets').addEventListener('click',e=>{
+  const b=e.target.closest('.set');if(!b)return;
+  const k=b.dataset.s;on=on.includes(k)?on.filter(x=>x!==k):[...on,k];
+  store.set('sets',on);drawSets();restart();
+});
+
+/* modes */
+const tabs=[...document.querySelectorAll('.modes button')];
+function showMode(m){
+  mode=m;store.set('mode',m);
+  tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.m===m));
+  const none=!pool().length;$('empty').hidden=!none;
+  ['quiz','cards','type'].forEach(x=>$('v-'+x).hidden=none||x!==m);
+}
+tabs.forEach(t=>t.addEventListener('click',()=>showMode(t.dataset.m)));
+function restart(){showMode(mode);if(!pool().length)return;Q.start(pool());F.reset();T.start(pool())}
+
+/* quiz game */
+const Q=(()=>{
+  let deck,pos,score,right,streak,best,missed,opts,done;
+  function start(list){deck=shuf(list);pos=0;score=0;right=0;streak=0;best=0;missed=[];$('q-end').hidden=true;$('q-game').hidden=false;show();bestLine()}
+  function show(){
+    const q=deck[pos];done=false;
+    const base=pool().length>=4?pool():ALL;
+    const same=shuf(base.filter(x=>x.s===q.s&&x!==q)),rest=shuf(base.filter(x=>x.s!==q.s));
+    opts=shuf([q,...[...same.slice(0,2),...rest,...same.slice(2)].slice(0,3)]);
+    setTag($('q-tag'),q);$('q-def').textContent=q.d;
+    $('q-opts').innerHTML=opts.map((o,k)=>`<button class="opt" data-k="${k}"><kbd>${k+1}</kbd><span>${esc(o.t)}</span></button>`).join('');
+    $('q-extra').innerHTML='';$('q-msg').textContent='Press 1–4 or tap an answer.';$('q-msg').className='msg';$('q-next').hidden=true;hud();
+  }
+  function hud(){
+    $('q-score').textContent=score;$('q-count').textContent=(pos+1)+'/'+deck.length;$('q-right').textContent=right;$('q-streak').textContent=streak;
+    $('q-prog').style.width=(pos/deck.length*100)+'%';
+  }
+  function pick(k){
+    if(done)return;done=true;
+    const q=deck[pos],btns=$('q-opts').querySelectorAll('.opt');
+    btns.forEach(b=>b.disabled=true);btns[opts.indexOf(q)].classList.add('right');
+    if(opts[k]===q){streak++;best=Math.max(best,streak);const bonus=streak>=3?5:0;score+=10+bonus;right++;
+      $('q-msg').textContent='Correct! +10'+(bonus?' +5 streak bonus':'');$('q-msg').className='msg ok'}
+    else{streak=0;score-=5;missed.push(q);btns[k].classList.add('wrong');$('q-msg').textContent='Not quite, it’s “'+q.t+'”. −5';$('q-msg').className='msg bad'}
+    $('q-extra').innerHTML=extraHTML(q);
+    hud();bump($('q-score'));$('q-prog').style.width=((pos+1)/deck.length*100)+'%';
+    $('q-next').textContent=pos+1<deck.length?'Next':'See results';$('q-next').hidden=false;$('q-next').focus();
+  }
+  function next(){pos++;pos<deck.length?show():end()}
+  function bestLine(){const b=store.get('best',null);$('q-best').textContent=b?`Best full-game score on this device: ${b.score} points (${b.right}/${b.n} correct).`:''}
+  function end(){
+    $('q-game').hidden=true;const e=$('q-end');e.hidden=false;const n=deck.length,perfect=right===n;
+    if(n===pool().length){const b=store.get('best',null);if(!b||score>b.score)store.set('best',{score,right,n})}
+    bestLine();
+    e.innerHTML=`<h2>${perfect?'Perfect! You got every one.':'Round complete'}</h2>
+    <p>${perfect?'Every definition matched. Nice work, scientist.':'You missed '+missed.length+'. Practice those until you get them all.'}</p>
+    <div class="big"><div><b>${score}</b><span>points</span></div><div><b>${right}/${n}</b><span>correct</span></div><div><b>${best}</b><span>best streak</span></div></div>
+    ${missed.length?'<strong>Terms to review</strong><ul class="miss">'+missed.map(m=>`<li><strong>${esc(m.t)}</strong>${esc(m.d)}</li>`).join('')+'</ul>':''}
+    <div class="btns">${missed.length?'<button class="go" id="q-redo">Practice missed terms</button>':''}<button class="${missed.length?'ghost':'go'}" id="q-again">Play all again</button></div>`;
+    const list=missed.slice();
+    if($('q-redo'))$('q-redo').onclick=()=>start(list);
+    $('q-again').onclick=()=>start(pool());
+    ($('q-redo')||$('q-again')).focus();
+  }
+  $('q-opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)pick(+b.dataset.k)});
+  $('q-next').addEventListener('click',next);
+  return{start,key(e){if($('q-game').hidden)return;if(!done&&e.key>='1'&&e.key<='4')pick(+e.key-1);else if(done&&e.key==='Enter'&&document.activeElement!==$('q-next')){e.preventDefault();next()}}};
+})();
+
+/* flashcards */
+const F=(()=>{
+  let order=[],pos=0,defFirst=false;const fc=$('fc');
+  function reset(){order=pool();pos=0;fc.classList.remove('flip');draw()}
+  function draw(){
+    if(!order.length)return;const q=order[pos],S=SETS[q.s];
+    fc.querySelectorAll('.top').forEach(t=>t.style.setProperty('--c',S.c));
+    $('f-set').textContent=$('b-set').textContent=S.short;$('f-num').textContent=$('b-num').textContent='#'+q.n;
+    $('f-front').textContent=defFirst?q.d:q.t;$('f-front').className=defFirst?'long':'';
+    $('f-hint').textContent=defFirst?'Tap to see the term':'Tap to see the definition';
+    $('b-label').textContent=defFirst?'Answer':'Definition';
+    $('b-main').textContent=defFirst?q.t:q.d;$('b-main').className=defFirst?'term':'';
+    $('b-x').textContent=q.x||q.l;
+    $('f-count').textContent=(pos+1)+' of '+order.length;
+  }
+  function go(d){const was=fc.classList.contains('flip');fc.classList.remove('flip');pos=(pos+d+order.length)%order.length;setTimeout(draw,was?150:0)}
+  fc.addEventListener('click',()=>fc.classList.toggle('flip'));
+  $('f-prev').addEventListener('click',()=>go(-1));$('f-next').addEventListener('click',()=>go(1));
+  $('f-shuf').addEventListener('click',()=>{order=shuf(order);pos=0;fc.classList.remove('flip');draw()});
+  $('f-order').addEventListener('click',reset);
+  $('f-swap').addEventListener('click',e=>{defFirst=!defFirst;e.currentTarget.classList.toggle('on',defFirst);fc.classList.remove('flip');draw()});
+  return{reset,key(e){if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key===' '&&e.target!==fc){e.preventDefault();fc.classList.toggle('flip')}}};
+})();
+
+/* type it */
+const T=(()=>{
+  let deck,pos,right,hints,streak,missed,done,shown;
+  const norm=s=>s.toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim().replace(/^(the|a|an) /,'');
+  const sing=s=>s.replace(/(es|s)$/,'');
+  const lev=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]};
+  function check(given,q){
+    const g=norm(given);if(!g)return 0;const a=norm(q.t),opts=[a,...(ALT[a]||[])];
+    if(opts.some(o=>g===o||sing(g)===sing(o)))return 2;
+    if(opts.some(o=>o.length>=6&&lev(g,o)<=(o.length>=12?2:1)))return 1;
+    return 0;
+  }
+  function start(list){deck=shuf(list);pos=0;right=0;hints=0;streak=0;missed=[];$('t-end').hidden=true;$('t-game').hidden=false;show()}
+  function show(){
+    const q=deck[pos];done=false;shown=0;
+    setTag($('t-tag'),q);$('t-def').textContent=q.d;$('t-hint').hidden=true;
+    $('t-in').value='';$('t-in').className='';$('t-in').disabled=false;$('t-check').disabled=false;
+    $('t-extra').innerHTML='';$('t-msg').textContent='';$('t-msg').className='msg';
+    $('t-next').hidden=true;$('t-hintb').hidden=false;$('t-skip').hidden=false;hud();
+  }
+  function hud(){$('t-right').textContent=right;$('t-count').textContent=(pos+1)+'/'+deck.length;$('t-hints').textContent=hints;$('t-streak').textContent=streak;$('t-prog').style.width=(pos/deck.length*100)+'%'}
+  function hint(){
+    if(done)return;const t=deck[pos].t.replace(/\s*\(.*?\)/,'');
+    shown=Math.min(shown+1,Math.max(1,t.replace(/ /g,'').length-1));hints++;
+    let c=0;$('t-hint').textContent=[...t].map(ch=>ch===' '?'  ':(c++<shown?ch:'_')).join(' ');$('t-hint').hidden=false;hud();
+  }
+  function finish(ok,txt){
+    const q=deck[pos];done=true;
+    $('t-in').disabled=true;$('t-check').disabled=true;$('t-hintb').hidden=true;$('t-skip').hidden=true;
+    $('t-msg').textContent=txt;$('t-msg').className='msg '+(ok?'ok':'bad');$('t-in').className=ok?'ok':'no';
+    $('t-extra').innerHTML=extraHTML(q);
+    if(ok){right++;streak++}else{streak=0;missed.push(q)}
+    hud();bump($(ok?'t-right':'t-streak'));$('t-prog').style.width=((pos+1)/deck.length*100)+'%';
+    $('t-next').textContent=pos+1<deck.length?'Next':'See results';$('t-next').hidden=false;$('t-next').focus();
+  }
+  $('t-form').addEventListener('submit',e=>{
+    e.preventDefault();if(done)return next();
+    const q=deck[pos],r=check($('t-in').value,q);
+    if(!$('t-in').value.trim()){$('t-msg').textContent='Type your answer first, or tap Hint.';$('t-msg').className='msg';return}
+    if(r===2)finish(true,'Correct!');
+    else if(r===1)finish(true,'Close enough! It’s spelled “'+q.t+'”.');
+    else{$('t-msg').textContent='Not yet. Try again, or tap Hint.';$('t-msg').className='msg bad';$('t-in').className='no';$('t-in').select()}
+  });
+  $('t-hintb').addEventListener('click',hint);
+  $('t-skip').addEventListener('click',()=>{if(!done){$('t-in').value=deck[pos].t;finish(false,'The answer is “'+deck[pos].t+'”.')}});
+  $('t-next').addEventListener('click',next);
+  function next(){pos++;pos<deck.length?(show(),$('t-in').focus()):end()}
+  function end(){
+    $('t-game').hidden=true;const e=$('t-end');e.hidden=false;const n=deck.length;
+    e.innerHTML=`<h2>${right===n?'Perfect spelling round!':'Round complete'}</h2>
+    <div class="big"><div><b>${right}/${n}</b><span>correct</span></div><div><b>${hints}</b><span>hints used</span></div></div>
+    ${missed.length?'<strong>Terms to review</strong><ul class="miss">'+missed.map(m=>`<li><strong>${esc(m.t)}</strong>${esc(m.d)}</li>`).join('')+'</ul>':''}
+    <div class="btns">${missed.length?'<button class="go" id="t-redo">Practice missed terms</button>':''}<button class="${missed.length?'ghost':'go'}" id="t-again">Play all again</button></div>`;
+    const list=missed.slice();
+    if($('t-redo'))$('t-redo').onclick=()=>start(list);
+    $('t-again').onclick=()=>start(pool());
+    ($('t-redo')||$('t-again')).focus();
+  }
+  return{start};
+})();
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||!pool().length)return;
+  if(mode==='quiz'&&!$('v-quiz').hidden)Q.key(e);
+  else if(mode==='cards'&&!$('v-cards').hidden)F.key(e);
+});
+
+drawSets();restart();
+}
+</script>
+</body>
+</html>
