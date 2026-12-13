@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science midterm study</title>
+<meta name="claude:search" content="A Grade 8 science midterm study tool covering the Nature of Science, classifying and exploring life, and cell structure and function. Students flip flashcards to learn each study-guide answer, then take a scored quiz with multiple-choice and fill-in-the-blank questions. Bright cobalt and yellow flashcard style, like a study app or practice test.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1330);--ink:light-dark(#12172b,#eef1ff);--soft:light-dark(#4a5170,#b7bfe6);--band:#2340c8;--acc:#ffd23f;--card:light-dark(#f3f5ff,#182050);--line:light-dark(#d5dbf5,#2c3772);--ok:light-dark(#11804a,#5fe0a0);--bad:light-dark(#c1272d,#ff8a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,4vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1000px;margin:0 auto}
+header{background:var(--band);color:#fff}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 8px;font-weight:700}
+header p{margin:0;color:#dfe5ff;max-width:60ch}
+nav{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid transparent;cursor:pointer;font-weight:500}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav button{background:transparent;color:#fff;border-color:#ffffff66}
+nav button[aria-pressed=true]{background:var(--acc);color:#12172b;border-color:var(--acc)}
+.pri{background:var(--band);color:#fff}
+.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+.yes{background:var(--ok);color:var(--bg)}
+.no{background:transparent;color:var(--bad);border-color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chips button{background:var(--card);color:var(--ink);border-color:var(--line);font-size:15px;padding:6px 14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flash{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,40px);min-height:300px;display:flex;flex-direction:column;gap:16px;cursor:pointer}
+.tag{font-size:14px;color:var(--soft)}
+.fq{font-size:clamp(22px,3.4vw,30px);line-height:1.2;font-weight:700;margin:0}
+.fa{border-top:2px dashed var(--line);padding-top:16px;font-size:18px}
+.fa ol{margin:0;padding-left:1.4em}
+.hint{color:var(--soft);font-size:15px;margin-top:auto}
+.tip{background:var(--acc);color:#12172b;border-radius:10px;padding:8px 12px;font-size:15px;margin-top:10px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;flex:1 1 160px}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.meta{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:14px 0;flex-wrap:wrap;color:var(--soft);font-size:15px}
+.graphs{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.graphs figure{margin:0;text-align:center;font-size:14px;color:var(--soft)}
+.graphs svg{width:110px;height:80px;display:block}
+.list details{border-bottom:1px solid var(--line);padding:12px 0}
+.list summary{cursor:pointer;font-weight:500;min-height:30px}
+.list details p{margin:8px 0 0}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-bottom:20px}
+label{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--soft)}
+select,input[type=text]{min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.opts{display:grid;gap:10px;margin-top:6px}
+.opts button{text-align:left;background:var(--bg);color:var(--ink);border-color:var(--line);padding:12px 16px}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.fb{border-radius:12px;padding:12px 16px;font-size:16px}
+.fb.good{background:color-mix(in srgb,var(--ok) 16%,var(--bg));border-left:5px solid var(--ok)}
+.fb.oops{background:color-mix(in srgb,var(--bad) 12%,var(--bg));border-left:5px solid var(--bad)}
+.qbox{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:14px}
+.score{font-size:clamp(48px,10vw,88px);font-weight:700;line-height:1;color:var(--band)}
+:root[data-theme=dark] .score{color:var(--acc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .score{color:var(--acc)}}
+.miss{border-bottom:1px solid var(--line);padding:10px 0;font-size:16px}
+.miss b{display:block}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Science midterm study</h1>
+<p>Grade 8 · Nature of Science, Chapter 1 and Chapter 2. Learn the answers with flashcards first, then prove it with the quiz.</p>
+<nav>
+<button id="tStudy" aria-pressed="true">1. Study flashcards</button>
+<button id="tList" aria-pressed="false">Read all answers</button>
+<button id="tQuiz" aria-pressed="false">2. Take the quiz</button>
+</nav>
+</div></header>
+
+<main class="band"><div class="in">
+<section id="study">
+<div class="chips" id="sChips"></div>
+<div class="meta"><span id="sCount"></span><div class="bar"><i id="sBar"></i></div><span id="sKnown"></span></div>
+<div class="flash" id="card" tabindex="0" role="button" aria-label="Flashcard: tap to show the answer"></div>
+<div class="row" style="margin-top:16px">
+<button class="sec" id="prev">← Back</button>
+<button class="no" id="again">Still learning</button>
+<button class="yes" id="got">Got it ✓</button>
+<button class="sec" id="shuf">Shuffle</button>
+<button class="sec" id="onlyNew">Only cards I'm still learning</button>
+</div>
+</section>
+
+<section id="list" hidden>
+<div class="chips" id="lChips"></div>
+<div class="list" id="lBody"></div>
+</section>
+
+<section id="quiz" hidden>
+<div id="qSetup">
+<div class="setup">
+<label>Question type<select id="qType"><option value="mix">Mixed (both kinds)</option><option value="mc">Multiple choice only</option><option value="fb">Fill in the blank only</option></select></label>
+<label>Chapter<select id="qCh"><option value="all">All chapters</option></select></label>
+<label>How many questions<select id="qN"><option>10</option><option selected>20</option><option>30</option><option value="999">All of them</option></select></label>
+</div>
+<button class="pri" id="qStart">Start quiz</button>
+</div>
+<div id="qRun" hidden>
+<div class="meta"><span id="qProg"></span><div class="bar"><i id="qBar"></i></div><span id="qScore"></span></div>
+<div class="qbox" id="qBox"></div>
+</div>
+<div id="qDone" hidden></div>
+</section>
+</div></main>
+
+<script>
+{
+const CH=['Nature of Science','Ch 1 · Classifying and exploring life','Ch 2 · Cell structure and function'];
+const SHORT=['Nature of Science','Chapter 1','Chapter 2'];
+const steps='<ol><li>Ask a question</li><li>Do research</li><li>Form a hypothesis</li><li>Test it with an experiment</li><li>Collect and analyze data</li><li>Draw a conclusion</li><li>Share results</li></ol>';
+const levels='<ol><li>Domain</li><li>Kingdom</li><li>Phylum</li><li>Class</li><li>Order</li><li>Family</li><li>Genus</li><li>Species</li></ol>';
+const graphs='<div class="graphs"><figure><svg viewBox="0 0 110 80"><line x1="8" y1="72" x2="104" y2="72" stroke="currentColor"/><rect x="16" y="40" width="16" height="32" fill="#2340c8"/><rect x="42" y="18" width="16" height="54" fill="#ffd23f"/><rect x="68" y="30" width="16" height="42" fill="#2340c8"/></svg>Bar: compare groups</figure><figure><svg viewBox="0 0 110 80"><line x1="8" y1="72" x2="104" y2="72" stroke="currentColor"/><line x1="8" y1="8" x2="8" y2="72" stroke="currentColor"/><polyline points="12,62 34,50 56,54 78,30 100,16" fill="none" stroke="#2340c8" stroke-width="3"/></svg>Line: change over time</figure><figure><svg viewBox="0 0 110 80"><circle cx="55" cy="40" r="34" fill="#2340c8"/><path d="M55 40 L55 6 A34 34 0 0 1 87 52 Z" fill="#ffd23f"/><path d="M55 40 L87 52 A34 34 0 0 1 40 70 Z" fill="#8fa2ff"/></svg>Pie: parts of a whole</figure></div>';
+
+// Study guide questions and answers (from the study guide)
+const S=[
+[0,'Describe the 3 branches of science.','<b>Life science</b> studies living things. <b>Physical science</b> studies matter and energy, including chemistry and physics. <b>Earth and space science</b> studies Earth, weather, rocks, the oceans, and objects in space.'],
+[0,'What is scientific inquiry?','Scientific inquiry is the process scientists use to ask questions and investigate the natural world by making observations, testing ideas, and using evidence.'],
+[0,'List the steps of the Scientific Method in order.',steps,'Memory trick: "Any Rabbit Hops To Carrots During Summer" (Ask, Research, Hypothesis, Test, Collect data, Draw conclusion, Share).'],
+[0,'Compare qualitative description and quantitative description.','A <b>qualitative</b> description uses words and observations (such as color, smell, or texture). A <b>quantitative</b> description uses numbers and measurements (such as length, mass, or temperature).','QUANTitative = QUANTity = numbers. QUALitative = QUALity = words.'],
+[0,'Compare accuracy and precision.','<b>Accuracy</b> is how close a measurement is to the true value. <b>Precision</b> is how close repeated measurements are to one another.','Think of a dartboard: accurate = near the bullseye; precise = darts grouped together.'],
+[0,'What is the difference between scientific theory and scientific law?','A scientific <b>theory</b> explains how or why something happens and is supported by lots of evidence. A scientific <b>law</b> describes a pattern in nature, or what happens.','Theory = WHY. Law = WHAT.'],
+[0,'What units are used for measuring length, mass and time?','Length: <b>meter (m)</b>. Mass: <b>kilogram (kg)</b>. Time: <b>second (s)</b>. These are SI (metric) units.'],
+[0,'List six tools scientists use.','Microscope, telescope, balance, thermometer, graduated cylinder, and ruler or meterstick.'],
+[0,'List the types of graphs that scientists use, and draw an example of each.','<b>Bar graphs</b> compare groups, <b>line graphs</b> show change over time, and <b>circle/pie graphs</b> show parts of a whole.'+graphs],
+[1,'List the 6 characteristics of life.','Made of cells; use energy; grow and develop; reproduce; respond to stimuli; maintain homeostasis.'],
+[1,'List the classification levels in order from largest to smallest (broadest to most specific).',levels,'Memory trick: "Dear King Philip Came Over For Good Soup."'],
+[1,'Compare unicellular and multicellular.','A <b>unicellular</b> organism is made of one cell. A <b>multicellular</b> organism is made of many cells that often work together and have different jobs.','UNI = one (like a unicycle).'],
+[1,'Explain the difference between internal and external stimuli. Give an example of each.','An <b>internal</b> stimulus comes from inside an organism, such as feeling hungry. An <b>external</b> stimulus comes from the environment, such as bright sunlight or a loud noise.'],
+[1,'What is homeostasis and why is it important?','Homeostasis is keeping internal conditions stable, such as body temperature and water balance. It is important because cells and organisms need stable conditions to live.','HOMEO = same, STASIS = staying. Staying the same inside.'],
+[1,'How do you find the magnification of a compound microscope?','Multiply the eyepiece (ocular) magnification by the objective lens magnification. Example: 10x eyepiece × 40x objective = <b>400x</b> total magnification.'],
+[1,'Who were the scientists that contributed to the Cell Theory, and how?','<b>Matthias Schleiden</b> said plants are made of cells. <b>Theodor Schwann</b> said animals are made of cells. <b>Rudolf Virchow</b> said all cells come from existing cells.','SchLeiden = pLants. SchWann = animals (a swan is an animal). Virchow = cells come from cells.'],
+[1,'List the four macromolecules and list two examples of each.','<b>Carbohydrates:</b> sugars and starches. <b>Lipids:</b> fats and oils. <b>Proteins:</b> enzymes and antibodies. <b>Nucleic acids:</b> DNA and RNA.'],
+[1,'List the 3 Domains and the 6 kingdoms. What are the characteristics of each?','<b>Domains:</b> Bacteria, Archaea, Eukarya.<br><b>Kingdoms:</b><br>Eubacteria: unicellular prokaryotes; common bacteria.<br>Archaebacteria: unicellular prokaryotes; often live in extreme environments.<br>Protista: mostly unicellular eukaryotes.<br>Fungi: eukaryotes that absorb nutrients, such as mushrooms and molds.<br>Plantae: multicellular eukaryotes that usually make food by photosynthesis.<br>Animalia: multicellular eukaryotes that get food by eating other organisms.'],
+[2,'What is cell theory? And which scientist contributed to it?','Cell theory says that living things are made of one or more cells, cells are the smallest unit of life, and all new cells come from pre-existing cells. (Scientists: Schleiden, Schwann and Virchow.)'],
+[2,'What is a macromolecule, and what role do they play in cells?','Cells are made of small parts called macromolecules that are formed when many small molecules join together.'],
+[2,'List the functions of cell macromolecules for nucleic acids, proteins, lipids and carbohydrates.','<b>Nucleic acids</b> store and pass on genetic information. <b>Proteins</b> build structures and do jobs such as speeding up chemical reactions. <b>Lipids</b> store energy and make up cell membranes. <b>Carbohydrates</b> provide quick energy and can give structural support.'],
+[2,'Who was Robert Hooke, and why was he important to the discovery of cells?','Robert Hooke was an English scientist who looked at <b>cork</b> through a microscope in <b>1665</b>. He saw tiny box-shaped spaces and named them “cells.”'],
+[2,'What does DNA stand for? What does RNA stand for?','DNA = <b>deoxyribonucleic acid</b>. RNA = <b>ribonucleic acid</b>.'],
+[2,'Describe how the invention of the microscope helped scientists understand cells.','Microscopes magnify objects too small to see with the naked eye. They let scientists observe cells and their structures, leading to a better understanding of how living things are organized.'],
+[2,'Compare the features of prokaryotic and eukaryotic cells.','<b>Prokaryotic</b> cells do not have a nucleus or other membrane-bound organelles; their DNA is in the cytoplasm. <b>Eukaryotic</b> cells have a nucleus and membrane-bound organelles.','PRO = NO nucleus. EU = do have a nucleus (EU sounds like "you do").'],
+[2,'What is the role of the nucleus in eukaryotic cells?','The nucleus stores most of the cell\'s DNA and controls many cell activities by directing which proteins the cell makes.'],
+[2,'What is the difference between a plant and animal cell?','Plant cells have a <b>cell wall</b>, <b>chloroplasts</b>, and usually one <b>large central vacuole</b>. Animal cells do not have a cell wall or chloroplasts and usually have smaller vacuoles.'],
+[2,'Name two cell appendages that are often used for movement in cells, and describe each.','<b>Cilia</b> are short, hairlike structures that move a cell or move material past it. <b>Flagella</b> are longer, whiplike structures that help a cell move.']
+];
+
+// Multiple choice: [chapter, question, correct, [wrong], explanation]
+const MC=[
+[0,'Which branch of science studies rocks, weather, oceans and objects in space?','Earth and space science',['Life science','Physical science','Chemistry'],''],
+[0,'Physical science studies…','Matter and energy',['Living things','Weather and oceans','Only plants'],'Physical science includes chemistry and physics.'],
+[0,'What is scientific inquiry?','Asking questions and investigating the natural world using observations, testing and evidence',['Memorizing facts from a textbook','Guessing the answer without testing','Only reading what other scientists wrote'],''],
+[0,'What is the FIRST step of the scientific method?','Ask a question',['Form a hypothesis','Do research','Draw a conclusion'],''],
+[0,'In the scientific method, what comes right after forming a hypothesis?','Test it with an experiment',['Do research','Share results','Ask a question'],'Ask → Research → Hypothesis → Test → Collect & analyze data → Conclusion → Share.'],
+[0,'What is the LAST step of the scientific method?','Share results',['Draw a conclusion','Collect and analyze data','Test with an experiment'],''],
+[0,'"The leaf is green and feels smooth." This is a…','Qualitative description',['Quantitative description','Scientific law','Hypothesis'],'It uses words, not numbers.'],
+[0,'"The plant is 12 cm tall." This is a…','Quantitative description',['Qualitative description','Scientific theory','Conclusion'],'It uses a number and a measurement.'],
+[0,'A student measures a 50 g object and gets 42 g, 42 g, 42 g. The measurements are…','Precise but not accurate',['Accurate but not precise','Both accurate and precise','Neither accurate nor precise'],'They are close to each other (precise) but far from the true value (not accurate).'],
+[0,'Accuracy means…','How close a measurement is to the true value',['How close repeated measurements are to each other','How many times you measure','Using the most expensive tool'],''],
+[0,'Which one EXPLAINS how or why something happens and is supported by lots of evidence?','Scientific theory',['Scientific law','Hypothesis','Observation'],'Theory = why. Law = what.'],
+[0,'Which one DESCRIBES a pattern in nature, or what happens?','Scientific law',['Scientific theory','Hypothesis','Inference'],''],
+[0,'What is the SI unit for mass?','Kilogram (kg)',['Meter (m)','Second (s)','Liter (L)'],''],
+[0,'What is the SI unit for length?','Meter (m)',['Kilogram (kg)','Second (s)','Gram (g)'],''],
+[0,'What is the SI unit for time?','Second (s)',['Minute (min)','Meter (m)','Hour (h)'],''],
+[0,'Which tool measures mass?','Balance',['Thermometer','Graduated cylinder','Telescope'],''],
+[0,'Which tool measures the volume of a liquid?','Graduated cylinder',['Balance','Meterstick','Microscope'],''],
+[0,'Which graph is best for showing change over time?','Line graph',['Bar graph','Circle (pie) graph','No graph'],''],
+[0,'Which graph shows parts of a whole?','Circle (pie) graph',['Line graph','Bar graph','Data table'],''],
+[0,'Which graph is best for comparing groups?','Bar graph',['Circle (pie) graph','Line graph','Scatter of words'],''],
+[1,'Which is NOT one of the 6 characteristics of life?','Moves from place to place',['Made of cells','Responds to stimuli','Maintains homeostasis'],'The six are: made of cells, use energy, grow and develop, reproduce, respond to stimuli, maintain homeostasis.'],
+[1,'What is the broadest (largest) classification level?','Domain',['Kingdom','Species','Phylum'],'Dear King Philip Came Over For Good Soup.'],
+[1,'What is the most specific (smallest) classification level?','Species',['Genus','Family','Domain'],''],
+[1,'Which classification level comes right after Kingdom?','Phylum',['Class','Order','Domain'],'Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species.'],
+[1,'Which level comes right after Family?','Genus',['Order','Species','Class'],''],
+[1,'A unicellular organism is made of…','One cell',['Many cells','Two cells','No cells'],''],
+[1,'Feeling hungry is an example of…','An internal stimulus',['An external stimulus','Homeostasis','Reproduction'],'It comes from inside the organism.'],
+[1,'A loud noise is an example of…','An external stimulus',['An internal stimulus','A macromolecule','Growth'],'It comes from the environment.'],
+[1,'What is homeostasis?','Keeping internal conditions stable',['Growing and developing','Making new cells','Moving to a new place'],'Example: keeping body temperature and water balance steady.'],
+[1,'A microscope has a 10x eyepiece and a 40x objective lens. What is the total magnification?','400x',['50x','40x','4,000x'],'Multiply: 10 × 40 = 400.'],
+[1,'A microscope has a 10x eyepiece and a 10x objective lens. What is the total magnification?','100x',['20x','10x','1,000x'],'Multiply: 10 × 10 = 100.'],
+[1,'Which scientist said all cells come from existing cells?','Rudolf Virchow',['Matthias Schleiden','Theodor Schwann','Robert Hooke'],''],
+[1,'Which scientist said animals are made of cells?','Theodor Schwann',['Matthias Schleiden','Rudolf Virchow','Robert Hooke'],''],
+[1,'Which scientist said plants are made of cells?','Matthias Schleiden',['Theodor Schwann','Rudolf Virchow','Robert Hooke'],''],
+[1,'DNA and RNA are examples of which macromolecule?','Nucleic acids',['Proteins','Lipids','Carbohydrates'],''],
+[1,'Fats and oils are examples of which macromolecule?','Lipids',['Carbohydrates','Proteins','Nucleic acids'],''],
+[1,'Enzymes and antibodies are examples of which macromolecule?','Proteins',['Lipids','Nucleic acids','Carbohydrates'],''],
+[1,'Sugars and starches are examples of which macromolecule?','Carbohydrates',['Proteins','Lipids','Nucleic acids'],''],
+[1,'What are the 3 domains?','Bacteria, Archaea, Eukarya',['Plantae, Animalia, Fungi','Protista, Fungi, Bacteria','Kingdom, Phylum, Class'],''],
+[1,'Mushrooms and molds belong to which kingdom?','Fungi',['Plantae','Protista','Animalia'],'Fungi absorb nutrients.'],
+[1,'Which kingdom has unicellular prokaryotes that often live in extreme environments?','Archaebacteria',['Eubacteria','Protista','Fungi'],''],
+[1,'Which kingdom has multicellular eukaryotes that usually make food by photosynthesis?','Plantae',['Animalia','Fungi','Protista'],''],
+[1,'Which kingdom is mostly unicellular eukaryotes?','Protista',['Plantae','Animalia','Eubacteria'],''],
+[1,'Which kingdom has multicellular eukaryotes that get food by eating other organisms?','Animalia',['Plantae','Fungi','Archaebacteria'],''],
+[2,'Which is NOT part of the cell theory?','Cells can come from nonliving matter',['Living things are made of one or more cells','Cells are the smallest unit of life','All new cells come from pre-existing cells'],''],
+[2,'Macromolecules are formed when…','Many small molecules join together',['A cell splits in half','Light hits a chloroplast','Cells die'],''],
+[2,'Which macromolecule stores and passes on genetic information?','Nucleic acids',['Lipids','Carbohydrates','Proteins'],''],
+[2,'Which macromolecule stores energy and makes up cell membranes?','Lipids',['Proteins','Nucleic acids','Carbohydrates'],''],
+[2,'Which macromolecule provides quick energy?','Carbohydrates',['Nucleic acids','Proteins','Lipids'],''],
+[2,'Which macromolecule builds structures and speeds up chemical reactions?','Proteins',['Lipids','Carbohydrates','Nucleic acids'],''],
+[2,'What did Robert Hooke look at under a microscope in 1665?','Cork',['Pond water','His own blood','An onion'],'He saw tiny box-shaped spaces and named them “cells.”'],
+[2,'What does DNA stand for?','Deoxyribonucleic acid',['Dinitrogen acid','Deoxyribose nuclear atom','Double nucleic acid'],''],
+[2,'What does RNA stand for?','Ribonucleic acid',['Ribosome nuclear acid','Random nucleic acid','Ribonitrogen acid'],''],
+[2,'How did the microscope help scientists understand cells?','It magnified objects too small to see with the naked eye',['It made cells grow bigger','It killed harmful bacteria','It measured mass'],''],
+[2,'What do prokaryotic cells NOT have?','A nucleus',['DNA','Cytoplasm','A cell membrane'],'Their DNA floats in the cytoplasm.'],
+[2,'Which cells have a nucleus and membrane-bound organelles?','Eukaryotic cells',['Prokaryotic cells','Bacteria','Archaea'],''],
+[2,'What is the role of the nucleus?','Stores DNA and controls cell activities',['Makes food using sunlight','Moves the cell','Gives the cell a stiff wall'],''],
+[2,'Which structures are in plant cells but NOT animal cells?','Cell wall and chloroplasts',['Nucleus and cytoplasm','Cell membrane and DNA','Cilia and flagella'],'Plant cells also usually have one large central vacuole.'],
+[2,'Short, hairlike structures that move a cell or move material past it are…','Cilia',['Flagella','Chloroplasts','Vacuoles'],''],
+[2,'Long, whiplike structures that help a cell move are…','Flagella',['Cilia','Cell walls','Ribosomes'],'']
+];
+
+// Fill in the blank: [chapter, sentence with ___, [accepted answers], answer to show]
+const FB=[
+[0,'Life science studies ___ things.',['living'],'living'],
+[0,'Matter and energy are studied in ___ science.',['physical'],'physical'],
+[0,'Scientific Method: ask a question, do research, form a ___, test it…',['hypothesis','a hypothesis'],'hypothesis'],
+[0,'A ___ description uses numbers and measurements.',['quantitative'],'quantitative'],
+[0,'A ___ description uses words, like color, smell or texture.',['qualitative'],'qualitative'],
+[0,'___ is how close repeated measurements are to one another.',['precision','precise'],'Precision'],
+[0,'___ is how close a measurement is to the true value.',['accuracy','accurate'],'Accuracy'],
+[0,'A scientific ___ explains how or why something happens.',['theory'],'theory'],
+[0,'A scientific ___ describes a pattern in nature, or what happens.',['law'],'law'],
+[0,'The SI unit for length is the ___.',['meter','meters','m','metre'],'meter (m)'],
+[0,'The SI unit for mass is the ___.',['kilogram','kilograms','kg'],'kilogram (kg)'],
+[0,'The SI unit for time is the ___.',['second','seconds','s'],'second (s)'],
+[0,'A ___ graph is best to show change over time.',['line'],'line'],
+[1,'Keeping internal conditions stable is called ___.',['homeostasis'],'homeostasis'],
+[1,'An organism made of many cells is ___.',['multicellular'],'multicellular'],
+[1,'An organism made of one cell is ___.',['unicellular'],'unicellular'],
+[1,'Domain, Kingdom, ___, Class, Order, Family, Genus, Species',['phylum'],'Phylum'],
+[1,'Domain, Kingdom, Phylum, Class, Order, Family, ___, Species',['genus'],'Genus'],
+[1,'Domain, Kingdom, Phylum, Class, ___, Family, Genus, Species',['order'],'Order'],
+[1,'A 10x eyepiece and a 40x objective give ___x total magnification.',['400','400x'],'400'],
+[1,'To find total magnification, you ___ the eyepiece and objective magnifications.',['multiply','times','multiplying'],'multiply'],
+[1,'___ said all cells come from existing cells.',['virchow','rudolf virchow'],'Rudolf Virchow'],
+[1,'___ said animals are made of cells.',['schwann','theodor schwann'],'Theodor Schwann'],
+[1,'___ said plants are made of cells.',['schleiden','matthias schleiden'],'Matthias Schleiden'],
+[1,'The 3 domains are Bacteria, Archaea and ___.',['eukarya'],'Eukarya'],
+[1,'Mushrooms and molds are in kingdom ___.',['fungi'],'Fungi'],
+[2,'Robert Hooke looked at ___ through a microscope in 1665.',['cork'],'cork'],
+[2,'DNA stands for ___.',['deoxyribonucleic acid'],'deoxyribonucleic acid'],
+[2,'RNA stands for ___.',['ribonucleic acid'],'ribonucleic acid'],
+[2,'Cells with NO nucleus are ___ cells.',['prokaryotic','prokaryote','prokaryotes'],'prokaryotic'],
+[2,'Cells with a nucleus are ___ cells.',['eukaryotic','eukaryote','eukaryotes'],'eukaryotic'],
+[2,'Plant cells make food in green structures called ___.',['chloroplasts','chloroplast'],'chloroplasts'],
+[2,'Plant cells have a stiff ___ that animal cells do not have.',['cell wall','wall'],'cell wall'],
+[2,'Short, hairlike structures used for movement are called ___.',['cilia'],'cilia'],
+[2,'Long, whiplike structures used for movement are called ___.',['flagella','flagellum'],'flagella'],
+[2,'___ acids store and pass on genetic information.',['nucleic'],'Nucleic']
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// ---------- tabs
+const tabs={tStudy:'study',tList:'list',tQuiz:'quiz'};
+function show(t){for(const b in tabs){$(b).setAttribute('aria-pressed',b===t);$(tabs[b]).hidden=b!==t}}
+for(const b in tabs)$(b).onclick=()=>show(b);
+
+// ---------- study
+let known=new Set(store.get('sciKnown',[]));
+let sCh='all',order=[],pos=0,open=false,onlyNew=false;
+function chips(el,cur,fn){el.innerHTML=['all',0,1,2].map(c=>`<button data-c="${c}" aria-pressed="${String(c)===String(cur)}">${c==='all'?'All':SHORT[c]}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)fn(b.dataset.c)}}
+function deck(){order=S.map((s,i)=>i).filter(i=>(sCh==='all'||S[i][0]==sCh)&&(!onlyNew||!known.has(i)));pos=0;open=false;drawCard()}
+function drawCard(){
+  chips($('sChips'),sCh,c=>{sCh=c;deck()});
+  const inCh=S.map((s,i)=>i).filter(i=>sCh==='all'||S[i][0]==sCh);
+  const k=inCh.filter(i=>known.has(i)).length;
+  $('sBar').style.width=(100*k/inCh.length)+'%';
+  $('sKnown').textContent=`${k} of ${inCh.length} learned`;
+  $('onlyNew').textContent=onlyNew?'Show all cards':"Only cards I'm still learning";
+  if(!order.length){$('sCount').textContent='';$('card').innerHTML='<p class="fq">You know every card here!</p><p>Time to take the quiz, or press “Show all cards” to review again.</p>';return}
+  const i=order[pos],[c,q,a,tip]=S[i];
+  $('sCount').textContent=`Card ${pos+1} of ${order.length}`;
+  $('card').innerHTML=`<span class="tag">${CH[c]}${known.has(i)?' · learned ✓':''}</span><p class="fq">${esc(q)}</p>`+(open?`<div class="fa">${a}${tip?`<div class="tip">${esc(tip)}</div>`:''}</div>`:'<p class="hint">Say the answer out loud first, then tap the card (or press space) to check.</p>');
+}
+function step(d){if(!order.length)return;pos=(pos+d+order.length)%order.length;open=false;drawCard()}
+function mark(ok){if(!order.length)return;const i=order[pos];ok?known.add(i):known.delete(i);store.set('sciKnown',[...known]);if(onlyNew&&ok){order.splice(pos,1);if(pos>=order.length)pos=0;open=false;drawCard()}else step(1)}
+$('card').onclick=()=>{open=!open;drawCard()};
+$('card').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();open=!open;drawCard()}};
+$('prev').onclick=()=>step(-1);
+$('got').onclick=()=>mark(true);
+$('again').onclick=()=>mark(false);
+$('shuf').onclick=()=>{order=shuffle(order);pos=0;open=false;drawCard()};
+$('onlyNew').onclick=()=>{onlyNew=!onlyNew;deck()};
+document.addEventListener('keydown',e=>{if($('study').hidden||e.target.tagName==='BUTTON'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+
+// ---------- list
+let lCh='all';
+function drawList(){chips($('lChips'),lCh,c=>{lCh=c;drawList()});$('lBody').innerHTML=S.filter(s=>lCh==='all'||s[0]==lCh).map(([c,q,a,tip])=>`<details><summary>${esc(q)}</summary><p>${a}</p>${tip?`<div class="tip">${esc(tip)}</div>`:''}</details>`).join('')}
+
+// ---------- quiz
+$('qCh').innerHTML+=CH.map((c,i)=>`<option value="${i}">${c}</option>`).join('');
+let Q=[],qi=0,score=0,missed=[],answered=false;
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function build(type,ch,n){
+  const okCh=c=>ch==='all'||c==ch;
+  const mc=type==='fb'?[]:MC.filter(m=>okCh(m[0])).map(m=>({t:'mc',c:m[0],q:m[1],right:m[2],opts:shuffle([m[2],...m[3]]),why:m[4]}));
+  const fb=type==='mc'?[]:FB.filter(f=>okCh(f[0])).map(f=>({t:'fb',c:f[0],q:f[1],acc:f[2],right:f[3]}));
+  let pool;
+  if(type==='mix'){const a=shuffle(mc),b=shuffle(fb);pool=[];while(a.length||b.length){if(a.length)pool.push(a.pop());if(b.length)pool.push(b.pop())}}
+  else pool=shuffle([...mc,...fb]);
+  return pool.slice(0,n);
+}
+function start(list){Q=list;qi=0;score=0;missed=[];$('qSetup').hidden=true;$('qDone').hidden=true;$('qRun').hidden=false;drawQ()}
+$('qStart').onclick=()=>start(build($('qType').value,$('qCh').value,+$('qN').value));
+function drawQ(){
+  answered=false;const x=Q[qi];
+  $('qProg').textContent=`Question ${qi+1} of ${Q.length}`;
+  $('qScore').textContent=`Score: ${score}`;
+  $('qBar').style.width=(100*qi/Q.length)+'%';
+  let h=`<span class="tag">${CH[x.c]} · ${x.t==='mc'?'Multiple choice':'Fill in the blank'}</span><p class="fq">${esc(x.q).replace('___','<u>&emsp;&emsp;&emsp;</u>')}</p>`;
+  if(x.t==='mc')h+=`<div class="opts">${x.opts.map((o,k)=>`<button data-k="${k}"><b>${'ABCD'[k]}.</b> ${esc(o)}</button>`).join('')}</div>`;
+  else h+=`<form id="fbF" class="row"><input type="text" id="fbIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" style="flex:1 1 220px"><button class="pri" type="submit">Check</button><button class="sec" type="button" id="idk">I don't know</button></form>`;
+  h+='<div id="fbk"></div>';
+  $('qBox').innerHTML=h;
+  if(x.t==='mc'){$('qBox').querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(b&&!answered)grade(x.opts[b.dataset.k]===x.right,b)}}
+  else{$('fbIn').focus();$('fbF').onsubmit=e=>{e.preventDefault();if(answered)return;const v=norm($('fbIn').value);if(!v)return;const exact=x.acc.some(a=>norm(a)===v);const close=!exact&&x.acc.some(a=>norm(a).length>4&&lev(norm(a),v)<=(norm(a).length>10?2:1));grade(exact||close,null,close)};$('idk').onclick=()=>{if(!answered)grade(false)}}
+}
+function grade(ok,btn,close){
+  answered=true;const x=Q[qi];
+  if(ok)score++;else missed.push(x);
+  if(x.t==='mc')for(const b of $('qBox').querySelectorAll('.opts button')){const o=x.opts[b.dataset.k];if(o===x.right)b.classList.add('right');else if(b===btn)b.classList.add('wrong');b.disabled=true}
+  else{$('fbIn').disabled=true}
+  const note=x.t==='mc'?x.why:'';
+  $('fbk').innerHTML=`<div class="fb ${ok?'good':'oops'}">${ok?'<b>Correct!</b>':'<b>Not quite.</b>'} ${close?`Close enough, but check your spelling: <b>${esc(x.right)}</b>. `:''}${!ok?`The answer is <b>${esc(x.right)}</b>. `:''}${esc(note)}</div><div class="row" style="margin-top:12px"><button class="pri" id="nx">${qi+1<Q.length?'Next question →':'See my score'}</button></div>`;
+  $('qScore').textContent=`Score: ${score}`;
+  $('nx').focus();$('nx').onclick=()=>{qi++;qi<Q.length?drawQ():done()};
+}
+function done(){
+  $('qRun').hidden=true;const p=Math.round(100*score/Q.length);
+  const msg=p>=90?'Amazing — you are ready!':p>=75?'Great job! Review the ones you missed.':p>=60?'Getting there. Study the missed ones and try again.':'Go back to the flashcards for a bit, then try again.';
+  $('qDone').hidden=false;
+  $('qDone').innerHTML=`<div class="qbox"><span class="tag">Quiz finished</span><div class="score">${score}/${Q.length}</div><p class="fq">${p}% · ${msg}</p><div class="row">${missed.length?'<button class="pri" id="rm">Retry the ones I missed</button>':''}<button class="sec" id="nq">New quiz</button><button class="sec" id="bs">Back to flashcards</button></div></div>`+(missed.length?`<h2>Review what you missed</h2>${missed.map(m=>`<div class="miss"><b>${esc(m.q)}</b>Answer: ${esc(m.right)}</div>`).join('')}`:'');
+  if(missed.length)$('rm').onclick=()=>start(shuffle(missed.map(m=>m.t==='mc'?{...m,opts:shuffle(m.opts)}:m)));
+  $('nq').onclick=()=>{$('qDone').hidden=true;$('qSetup').hidden=false};
+  $('bs').onclick=()=>show('tStudy');
+}
+
+deck();drawList();
+}
+</script>
+</body>
+</html>
